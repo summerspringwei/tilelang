@@ -26,6 +26,9 @@ public:
             std::string target_str,
             const std::unordered_set<std::string> &devices);
 
+  void SetSMEVersion(int version) { sme_version_ = version; }
+  void VisitStmt_(const BindNode *op) final;
+  void VisitStmt_(const AttrStmtNode *op) final;
   void InitGlobalContext();
   // Override this as a work around for non tvm runtime code generations
   void AddFunction(const PrimFunc &f);
@@ -91,6 +94,7 @@ private:
   /*! \brief whether a `half` type was printed, which common.h provides only
    * under TL_ENABLE_FP16 */
   bool uses_half_{false};
+  int sme_version_{0};
   /*! \brief For-node identities of the kParallel loops that are members of
    * the `#pragma omp parallel for [collapse(n)]` chain currently being
    * printed; they must not re-emit the pragma. Identity-based so that a

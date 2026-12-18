@@ -1,3 +1,4 @@
+#include "arm_sme/op/builtin.h"
 #include "codegen_c.h"
 #include "config.h"
 #include "support/check.h"
@@ -24,6 +25,7 @@ Module BuildTileLangC(IRModule mod, Target target) {
   }
 
   CodeGenTileLangC cg;
+  cg.SetSMEVersion(tl::SMEVersion(target));
   cg.Init(output_ssa, emit_asserts, emit_fwd_func_decl, target->str(), devices);
   cg.SetConstantsByteAlignment(
       target->GetAttr<Integer>("constants-byte-alignment").value_or(16));

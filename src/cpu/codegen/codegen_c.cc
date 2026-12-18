@@ -12,6 +12,7 @@
 #include <unordered_set>
 #include <utility>
 
+#include "arm_sme/codegen/acle.h"
 #include "cpu/op/builtin.h"
 #include "support/str_escape.h"
 #include "target/build_common.h"
@@ -44,6 +45,9 @@ void CodeGenTileLangC::Init(bool output_ssa, bool emit_asserts,
 // provides the `half` types only under TL_ENABLE_FP16. Define it for code that
 // prints a `half` type or imports C source, which may depend on one.
 void CodeGenTileLangC::EmitPreamble_(std::ostream &os) const {
+  if (sme_version_) {
+    os << "#include <arm_sme.h>\n";
+  }
   if (uses_half_ || HasImportedC()) {
     os << "#define TL_ENABLE_FP16 1\n";
   }
@@ -101,6 +105,10 @@ void CodeGenTileLangC::PrintType(DataType t, std::ostream &os) { // NOLINT(*)
   }
   if (t == DataType::Bool()) {
     os << "bool";
+    return;
+  }
+  if (sme_version_ && t.is_bfloat16() && lanes == 1) {
+    os << "bfloat16_t";
     return;
   }
   bool fail = false;
@@ -264,6 +272,11 @@ void CodeGenTileLangC::AddFunction(const PrimFunc &f) {
   }
 
   this->PrintFuncPrefix(stream);
+  if (sme_version_) {
+    stream << "__arm_locally_streaming "
+           << (sme_version_ == 2 ? "__arm_new(\"za\", \"zt0\") "
+                                 : "__arm_new(\"za\") ");
+  }
   CodeGenC::PrintType(f->ret_type, stream);
   this->PrintExtraAttrs(f, stream);
   this->stream << " " << static_cast<std::string>(global_symbol.value()) << "(";
@@ -374,9 +387,25 @@ CodeGenTileLangC::GetFunctionInfo(const CallNode *op,
   return {func_name, num_args, "NULL"};
 }
 
+void CodeGenTileLangC::VisitStmt_(const BindNode *op) {
+  if (tl::IsSMECall(op->value.as<CallNode>())) {
+    // A sizeless predicate, vector or tuple cannot be represented by a C
+    // pointer. Let the ACLE function signature determine the local type.
+    std::string value = PrintExpr(op->value);
+    PrintIndent();
+    stream << "auto " << AllocVarID(op->var.get()) << " = " << value << ";\n";
+    return;
+  }
+  CodeGenC::VisitStmt_(op);
+}
+
 void CodeGenTileLangC::VisitExpr_(const CallNode *op,
                                   std::ostream &os) { // NOLINT(*)
-  if (op->op.same_as(builtin::tvm_stack_alloca())) {
+  if (tl::IsSMECall(op)) {
+    PrintSMECall(
+        op, sme_version_, [this](const PrimExpr &e) { return PrintExpr(e); },
+        os);
+  } else if (op->op.same_as(builtin::tvm_stack_alloca())) {
     std::string stack_name = name_supply_->FreshName("stack");
     const std::string &type = op->args[0].as<StringImmNode>()->value;
     const IntImmNode *num = op->args[1].as<IntImmNode>();
@@ -447,6 +476,10 @@ void CodeGenTileLangC::VisitStmt_(const AllocBufferNode *op) {
   this->PrintIndent();
   std::string scope = GetPtrStorageScope(op->buffer->data);
 
+  // Keep private panels aligned for streaming multi-vector transfers.
+  if (sme_version_) {
+    stream << "alignas(128) ";
+  }
   PrintType(op->buffer->dtype, stream);
   const auto &shape = op->buffer->shape;
   size_t constant_size = 1;
@@ -461,6 +494,16 @@ void CodeGenTileLangC::VisitStmt_(const AllocBufferNode *op) {
   stream << ' ' << vid << '[' << constant_size << "];\n";
 
   RegisterHandleType(op->buffer->data.get(), op->buffer->dtype);
+}
+
+void CodeGenTileLangC::VisitStmt_(const AttrStmtNode *op) {
+  if (sme_version_ && op->attr_key == "pragma_unroll_factor") {
+    const auto *factor = op->value.as<IntImmNode>();
+    ICHECK(factor && factor->value > 0) << "Expected a positive unroll factor";
+    PrintIndent();
+    stream << "#pragma clang loop unroll_count(" << factor->value << ")\n";
+  }
+  CodeGenC::VisitStmt_(op);
 }
 
 void CodeGenTileLangC::VisitStmt_(const ForNode *op) {
