@@ -117,6 +117,13 @@ def test_save_restore_array():
 
 
 @requires_sme(2)
+def test_int4_projection(svl512):
+    from examples.arm_sme.linear_int4 import check
+
+    check()
+
+
+@requires_sme(2)
 def test_mixed_dot_with_initial_values():
     @T.prim_func
     def main(A: T.Tensor((32,), "int8"), B: T.Tensor((8,), "int32")):
