@@ -14,6 +14,7 @@ def test_builtin_backend_modules_are_explicit():
         "cutedsl": (("cuda",), ["cutedsl"]),
         "rocm": (("hip",), ["tvm_ffi", "cython"]),
         "cpu": (("c", "llvm"), ["cython", "tvm_ffi"]),
+        "arm_sme": (("c",), ["cython"]),
         "metal": (("metal",), ["torch", "tvm_ffi"]),
         "webgpu": (("webgpu",), ["tvm_ffi"]),
         "ascend": (("ascend",), ["tvm_ffi", "cython"]),
@@ -65,6 +66,8 @@ def test_backend_variants_require_target_predicates():
     [
         ("c", "cpu", "c"),
         ("llvm", "cpu", "llvm"),
+        ("sme", "arm_sme", "c"),
+        ("sme2", "arm_sme", "c"),
         ({"kind": "cuda", "arch": "sm_90"}, "cuda", "cuda"),
         ("hip", "rocm", "hip"),
         ("metal", "metal", "metal"),

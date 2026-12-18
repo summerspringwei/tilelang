@@ -7,9 +7,17 @@ from tilelang.backend.module import BackendModule, register_backend
 
 from . import codegen, execution_backend, pipeline
 
+
+def _is_plain_cpu(target):
+    from tilelang.arm_sme.target import is_sme
+
+    return not is_sme(target)
+
+
 BACKEND = register_backend(
     BackendModule(
         name="cpu",
+        supports_target=_is_plain_cpu,
         target_kinds=("c", "llvm"),
         pipelines={
             "c": PassPipeline("c", pipeline.CPUPassPipelineBody),

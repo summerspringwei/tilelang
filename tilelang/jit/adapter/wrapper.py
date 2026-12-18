@@ -783,7 +783,9 @@ class TLCPUSourceWrapper:
     _TYPE_MAP = {
         "float32": "float",
         "float16": "half",
+        "bfloat16": "bfloat16_t",
         "int32": "int32_t",
+        "uint32": "uint32_t",
         "int8": "int8_t",
         "uint8": "uint8_t",
         "int16": "int16_t",

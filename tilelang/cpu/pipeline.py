@@ -18,7 +18,7 @@ def _should_enable_cpu_parallel(pass_ctx=None) -> bool:
     return bool(pass_ctx and pass_ctx.config.get(tilelang.PassConfigKey.TL_CPU_PARALLEL, False))
 
 
-def CPUPassPipelineBody(mod: IRModule, target: Target) -> IRModule:
+def CPUPassPipelineBody(mod: IRModule, target: Target, *, native_bf16: bool = False) -> IRModule:
     mod = tirx.transform.BindTarget(target)(mod)
     mod = tilelang.cpu.transform.LowerCPUKernelLaunch()(mod)
     pass_ctx = tilelang.transform.get_pass_context()
@@ -70,10 +70,10 @@ def CPUPassPipelineBody(mod: IRModule, target: Target) -> IRModule:
     mod = tilelang.transform.Simplify()(mod)
     mod = tirx.transform.NarrowDataType(32)(mod)
     mod = tilelang.transform.FlattenBuffer()(mod)
-    # The CPU codegens have no native BF16. Host codegen legalizes BF16 storage
-    # to uint16, which requires BF16 arithmetic to have been legalized first;
-    # this is the point TVM's default pipeline runs it.
-    mod = tirx.transform.BF16ComputeLegalize()(mod)
+    # Widen BF16 arithmetic before storage legalization unless the target
+    # consumes BF16 panels directly through native intrinsics.
+    if not native_bf16:
+        mod = tirx.transform.BF16ComputeLegalize()(mod)
     mod = tilelang.transform.ConfigIndexBitwidth()(mod)
     mod = tirx.transform.Simplify()(mod)
     mod = tilelang.transform.VectorizeLoop(enable_vectorize=allow_vectorize(pass_ctx=pass_ctx))(mod)

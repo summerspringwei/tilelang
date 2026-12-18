@@ -33,6 +33,12 @@ def get_compile_flags(target: Target, pass_configs: dict[str, Any] | None, *, ex
     LLVM uses TVM's thread pool, so OpenMP flags only apply to the C target.
     Disabled parallelization leaves the serial compile command unchanged.
     """
+    from tilelang.arm_sme.target import is_sme
+
+    if is_sme(target):
+        from tilelang.arm_sme.toolchain import compile_flags
+
+        return compile_flags(target)
     if target.kind.name != "c" or not pass_configs or not pass_configs.get(PassConfigKey.TL_CPU_PARALLEL, False):
         return []
     if sys.platform == "win32" and execution_backend == "tvm_ffi":
