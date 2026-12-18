@@ -6,6 +6,7 @@
 #include "op/gemm.h"
 #include "support/check.h"
 
+#include "arm_sme/op/gemm.h"
 #include "backend/common/target_utils.h"
 
 namespace tvm {
@@ -24,9 +25,9 @@ constexpr const char *kCPUScalar = "cpu.scalar";
 
 struct Gemm {
   static String SelectInst(const GemmNode &op, int block_size, Target target) {
-    (void)op;
     (void)block_size;
-    (void)target;
+    if (CanUseSMEGemm(op, target))
+      return "arm_sme.mopa";
     return kCPUScalar;
   }
 

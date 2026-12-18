@@ -2,3 +2,4 @@
 
 from . import target as target
 from . import backend as backend
+from . import op as op
