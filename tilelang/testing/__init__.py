@@ -19,6 +19,7 @@ __all__ = [
     "requires_package",
     "requires_cuda",
     "requires_metal",
+    "requires_sme",
     "requires_rocm",
     "requires_llvm",
     "requires_cdna",
@@ -34,6 +35,13 @@ __all__ = [
     "process_func",
     "regression",
 ] + [f"requires_cuda_compute_version_{op}" for op in ("ge", "gt", "le", "lt", "eq")]
+
+
+def requires_sme(version=1):
+    """Gate native execution only. The SME source emitter works on any host."""
+    from tilelang.arm_sme.toolchain import available
+
+    return pytest.mark.skipif(not available(version), reason=f"Requires Arm SME version {version}")
 
 
 @contextlib.contextmanager
