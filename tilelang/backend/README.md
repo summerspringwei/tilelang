@@ -336,6 +336,7 @@ and the selected execution backend decides whether and when it is invoked.
 | `tilelang/cuda/cutedsl_backend.py` | `cuda` | CuTeDSL variant explicitly reusing the CUDA pipeline. |
 | `tilelang/rocm` | `hip` | ROCm/HIP pipeline, codegen, compiler callback, and MFMA/WMMA extensions. |
 | `tilelang/cpu` | `c`, `llvm` | CPU pipeline, codegen, and scalar CPU tile-op implementations. |
+| `tilelang/arm_sme` | `c` | Explicit SME and SME2 keys, ordered ACLE operations, native BF16 and MOPA GEMM using the CPU grid and Cython adapter. |
 | `tilelang/metal` | `metal` | Metal pipeline, codegen, host hook, and Metal language extensions. |
 | `tilelang/webgpu/backend.py` | `webgpu` | WebGPU compiler component registration. |
 
@@ -398,6 +399,7 @@ Backend-specific native implementation lives directly under `src/<backend>`:
 ```text
 src/
   cpu/
+  arm_sme/
   cuda/
   metal/
   rocm/

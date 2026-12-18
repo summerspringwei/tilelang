@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1720 1210" width="1720" height="1210" role="img" aria-labelledby="title desc"><title id="title">How TileLang lowers an Arm SME kernel</title><desc id="desc">SME reuses the CPU pass sequence and specializes the launch policy, GEMM lowering, BF16 handling and C++ output.</desc>
+<rect x="0" y="0" width="1720" height="1210" rx="0" fill="#F7FAFC" stroke="none" stroke-width="1"/>
+<rect x="52" y="30" width="7" height="7" rx="1" fill="#1B5598" stroke="none" stroke-width="1"/>
+<rect x="61" y="30" width="7" height="7" rx="1" fill="#1B5598" stroke="none" stroke-width="1"/>
+<rect x="70" y="30" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<rect x="52" y="39" width="7" height="7" rx="1" fill="#1B5598" stroke="none" stroke-width="1"/>
+<rect x="61" y="39" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<rect x="70" y="39" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<rect x="52" y="48" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<rect x="61" y="48" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<rect x="70" y="48" width="7" height="7" rx="1" fill="#006E65" stroke="none" stroke-width="1"/>
+<text x="90" y="50" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="1.6" >TILELANG   /   COMPILER INTERNALS</text>
+<text x="1668" y="50" font-family="Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="#60778B" text-anchor="end" letter-spacing="0" >arm-sme     /     66134e0e + local changes     /     01 of 02</text>
+<text x="50" y="106" font-family="Arial, Helvetica, sans-serif" font-size="47" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="-1.4" >How TileLang lowers an Arm SME kernel</text>
+<text x="52" y="145" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="400" fill="#475F73" text-anchor="start" letter-spacing="0" >SME reuses the CPU pass sequence and specializes the launch policy, GEMM lowering, BF16 handling and C++ output.</text>
+<rect x="52" y="176" width="1616" height="100" rx="12" fill="#112C42" stroke="none" stroke-width="1"/>
+<text x="80" y="215" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >TileLang frontend</text>
+<text x="80" y="249" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#D6E8F5" text-anchor="start" letter-spacing="0" >T.prim_func   →   TIR PrimFunc</text>
+<text x="500" y="215" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >Shared semantic checks</text>
+<text x="500" y="249" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#D6E8F5" text-anchor="start" letter-spacing="0" >Check loops, local indexing and fragments</text>
+<text x="1104" y="215" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >Pipeline dispatch</text>
+<text x="1104" y="249" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#D6E8F5" text-anchor="start" letter-spacing="0" >context.lower() calls the selected pipeline</text>
+<path d="M424 227H458" fill="none" stroke="#9DD7E7" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M456 221v12l10 -6Z" fill="#9DD7E7"/>
+<path d="M1029 227H1063" fill="none" stroke="#9DD7E7" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M1061 221v12l10 -6Z" fill="#9DD7E7"/>
+<path d="M860 276V342" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 339h12l-6 9Z" fill="#1B5598"/>
+<text x="52" y="322" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#9A4A18" text-anchor="start" letter-spacing="1.6" >OTHER TARGETS   /   COMPARISON</text>
+<text x="508" y="322" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#1B5598" text-anchor="start" letter-spacing="1.6" >CPU PASSES USED BY SME</text>
+<text x="1245" y="322" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#006E65" text-anchor="start" letter-spacing="1.6" >ARM SME   /   SPECIALIZATION</text>
+<rect x="506" y="350" width="708" height="114" rx="12" fill="#FFFFFF" stroke="#B8CDDF" stroke-width="1.6"/>
+<circle cx="544" cy="384" r="20" fill="#EAF2FC"/>
+<text x="544" y="391" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B5598" text-anchor="middle" letter-spacing="0" >1</text>
+<text x="580" y="392" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Bind the target and lower the launch</text>
+<text x="580" y="422" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">BindTarget    →    LowerCPUKernelLaunch</text>
+<text x="580" y="447" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">MaterializeKernelLaunch    →    input checks</text>
+<path d="M860 464V482" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 479h12l-6 9Z" fill="#1B5598"/>
+<rect x="506" y="489" width="708" height="114" rx="12" fill="#FFFFFF" stroke="#B8CDDF" stroke-width="1.6"/>
+<circle cx="544" cy="523" r="20" fill="#EAF2FC"/>
+<text x="544" y="530" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B5598" text-anchor="middle" letter-spacing="0" >2</text>
+<text x="580" y="531" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Infer layouts and plan reductions</text>
+<text x="580" y="561" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">LayoutInference    →    ReducerPlanAndMaterialize</text>
+<text x="580" y="586" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">LowerCPUAnyAll</text>
+<path d="M860 603V621" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 618h12l-6 9Z" fill="#1B5598"/>
+<rect x="506" y="628" width="708" height="114" rx="12" fill="#FFFFFF" stroke="#B8CDDF" stroke-width="1.6"/>
+<circle cx="544" cy="662" r="20" fill="#EAF2FC"/>
+<text x="544" y="669" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B5598" text-anchor="middle" letter-spacing="0" >3</text>
+<text x="580" y="670" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Lower tile operations</text>
+<text x="580" y="700" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">LowerTileOp    →    VerifyReducerConsumed</text>
+<text x="580" y="725" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">LowerCPUAtomics    →    memory access checks</text>
+<path d="M860 742V760" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 757h12l-6 9Z" fill="#1B5598"/>
+<rect x="506" y="767" width="708" height="114" rx="12" fill="#FFFFFF" stroke="#B8CDDF" stroke-width="1.6"/>
+<circle cx="544" cy="801" r="20" fill="#EAF2FC"/>
+<text x="544" y="808" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B5598" text-anchor="middle" letter-spacing="0" >4</text>
+<text x="580" y="809" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Plan storage and optimize loops</text>
+<text x="580" y="839" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">FlattenBuffer    →    ConfigIndexBitwidth</text>
+<text x="580" y="864" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">VectorizeLoop    →    StorageRewrite    →    UnrollLoop</text>
+<path d="M860 881V899" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 896h12l-6 9Z" fill="#1B5598"/>
+<rect x="506" y="906" width="708" height="114" rx="12" fill="#FFFFFF" stroke="#B8CDDF" stroke-width="1.6"/>
+<circle cx="544" cy="940" r="20" fill="#EAF2FC"/>
+<text x="544" y="947" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" fill="#1B5598" text-anchor="middle" letter-spacing="0" >5</text>
+<text x="580" y="948" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Separate host and kernel code</text>
+<text x="580" y="978" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">VerifyMemory    →    SplitHostDevice</text>
+<text x="580" y="1003" font-family="Menlo, Consolas, monospace" font-size="18" font-weight="400" fill="#1B5598" text-anchor="start" letter-spacing="0" data-max="623">MakePackedAPI    →    LowerDeviceKernelLaunch</text>
+<path d="M1215 407H1245" fill="none" stroke="#006E65" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="1246" y="350" width="422" height="114" rx="12" fill="#E1F4EE" stroke="none" stroke-width="1"/>
+<text x="1266" y="383" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#006E65" text-anchor="start" letter-spacing="0" >Serial grid</text>
+<text x="1266" y="415" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">Reject CPU parallelism and forced</text>
+<text x="1266" y="442" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">let inlining before lowering.</text>
+<path d="M1215 546H1245" fill="none" stroke="#006E65" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="1246" y="489" width="422" height="114" rx="12" fill="#E1F4EE" stroke="none" stroke-width="1"/>
+<text x="1266" y="522" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#006E65" text-anchor="start" letter-spacing="0" >Instruction selection</text>
+<text x="1266" y="554" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">Eligible T.gemm calls select MOPA.</text>
+<text x="1266" y="581" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">Other formats can use scalar GEMM.</text>
+<path d="M1215 685H1245" fill="none" stroke="#006E65" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="1246" y="628" width="422" height="114" rx="12" fill="#E1F4EE" stroke="none" stroke-width="1"/>
+<text x="1266" y="661" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#006E65" text-anchor="start" letter-spacing="0" >ZA operations</text>
+<text x="1266" y="693" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">GemmSME emits outer products.</text>
+<text x="1266" y="720" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">T.sme calls carry ordered effects.</text>
+<path d="M1215 824H1245" fill="none" stroke="#006E65" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="1246" y="767" width="422" height="114" rx="12" fill="#E1F4EE" stroke="none" stroke-width="1"/>
+<text x="1266" y="800" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#006E65" text-anchor="start" letter-spacing="0" >Native BF16</text>
+<text x="1266" y="832" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">Skip BF16ComputeLegalize so Arm</text>
+<text x="1266" y="859" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">intrinsics receive BF16 operands.</text>
+<path d="M1215 963H1245" fill="none" stroke="#1B5598" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<rect x="1246" y="906" width="422" height="114" rx="12" fill="#EAF2FC" stroke="none" stroke-width="1"/>
+<text x="1266" y="939" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#1B5598" text-anchor="start" letter-spacing="0" >Shared host ABI</text>
+<text x="1266" y="971" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">The CPU split and packed API stay</text>
+<text x="1266" y="998" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" data-max="382">in place for both SME targets.</text>
+<rect x="52" y="350" width="423" height="304" rx="12" fill="#FFF0DD" stroke="none" stroke-width="1"/>
+<text x="76" y="386" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#9A4A18" text-anchor="start" letter-spacing="1.6" >PLAIN CPU</text>
+<text x="76" y="424" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >Additional CPU paths</text>
+<text x="76" y="460" font-family="Menlo, Consolas, monospace" font-size="20" font-weight="700" fill="#9A4A18" text-anchor="start" letter-spacing="0" >BF16ComputeLegalize</text>
+<text x="76" y="489" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" >Widens BF16 arithmetic.</text>
+<text x="76" y="533" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >With tl.cpu_parallel</text>
+<text x="76" y="564" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#9A4A18" text-anchor="start" letter-spacing="0" >MarkCPUAtomics</text>
+<text x="76" y="593" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#9A4A18" text-anchor="start" letter-spacing="0" >MaterializeCPUParallelGrid</text>
+<text x="76" y="631" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" >tl.force_let_inline enables LetInline.</text>
+<rect x="52" y="674" width="423" height="346" rx="12" fill="#F0EBFD" stroke="none" stroke-width="1"/>
+<text x="76" y="710" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#61469F" text-anchor="start" letter-spacing="1.6" >CUDA EXAMPLE</text>
+<text x="76" y="748" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700" fill="#112C42" text-anchor="start" letter-spacing="0" >GPU scheduling and sync</text>
+<text x="76" y="785" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#61469F" text-anchor="start" letter-spacing="0" >PipelinePlanning</text>
+<text x="76" y="814" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#61469F" text-anchor="start" letter-spacing="0" >InjectSoftwarePipeline</text>
+<text x="76" y="843" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#61469F" text-anchor="start" letter-spacing="0" >LowerThreadAllreduce</text>
+<text x="76" y="872" font-family="Menlo, Consolas, monospace" font-size="19" font-weight="400" fill="#61469F" text-anchor="start" letter-spacing="0" >ThreadSync</text>
+<path d="M76 895H450" fill="none" stroke="#CFC6E6" stroke-width="1.5" stroke-linecap="round"/>
+<text x="76" y="928" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" >CUDA can also specialize warps</text>
+<text x="76" y="955" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" >and lower shared barriers. These</text>
+<text x="76" y="982" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#112C42" text-anchor="start" letter-spacing="0" >passes are outside the SME path.</text>
+<path d="M860 1020V1041" fill="none" stroke="#1B5598" stroke-width="2.6" stroke-linecap="round"/>
+<path d="M854 1038h12l-6 9Z" fill="#1B5598"/>
+<rect x="52" y="1048" width="1616" height="108" rx="12" fill="#112C42" stroke="none" stroke-width="1"/>
+<text x="80" y="1089" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >Shared device preparation</text>
+<text x="80" y="1126" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#DAEBF6" text-anchor="start" letter-spacing="0" data-max="447">LowerIntrin → Simplify → HoistBroadcastValues</text>
+<text x="632" y="1089" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >Arm C++ emission</text>
+<text x="632" y="1126" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#DAEBF6" text-anchor="start" letter-spacing="0" data-max="447">PrintSMECall emits Arm ACLE intrinsics</text>
+<text x="1188" y="1089" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="start" letter-spacing="0" >Native execution</text>
+<text x="1188" y="1126" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#DAEBF6" text-anchor="start" letter-spacing="0" data-max="447">Cython adapter builds and loads the kernel</text>
+<path d="M540 1102H582" fill="none" stroke="#79DDC4" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M580 1096v12l10 -6Z" fill="#79DDC4"/>
+<path d="M1100 1102H1142" fill="none" stroke="#79DDC4" stroke-width="2.8" stroke-linecap="round"/>
+<path d="M1140 1096v12l10 -6Z" fill="#79DDC4"/>
+<text x="52" y="1190" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#475F73" text-anchor="start" letter-spacing="0" >Arrows summarize selected stages in order. The side columns compare behavior. Code generation and execution follow the pass pipeline.</text>
+</svg>

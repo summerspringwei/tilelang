@@ -16,6 +16,7 @@ dictionary when you need options such as GPU architecture or CPU model. The most
 | `cuda` | NVIDIA GPUs. Use a config dict for options such as `{"kind": "cuda", "arch": "sm_80"}`. |
 | `cutedsl` | NVIDIA CUTLASS/CuTe DSL backend. Requires `nvidia-cutlass-dsl`. |
 | `hip` | AMD GPUs via ROCm. Use a config dict for options such as `{"kind": "hip", "mcpu": "gfx90a"}`. |
+| `sme`, `sme2` | Arm CPU with streaming matrix instructions. Explicit opt-in through the C target and Cython execution backend. |
 | `metal` | Apple Silicon GPUs (arm64 Macs). |
 | `ascend` | Huawei Ascend NPUs. |
 | `pto` | Huawei Ascend PTO DSL backend. |
@@ -188,3 +189,32 @@ prefer config dictionaries over CLI-style strings.
   running on. Try dropping the flag or switching to the correct compute capability.
 - When targeting multiple environments, use `auto` for convenience and override with an explicit config only when
   you need architecture-specific tuning.
+
+## Arm SME and SME2
+
+Import the CPU dialect with its Arm extensions and select a target explicitly.
+
+```python
+import tilelang
+from tilelang.arm_sme import language as T
+
+
+@T.prim_func
+def product(A: T.Tensor((32, 64), T.float32), B: T.Tensor((64, 32), T.float32), C: T.Tensor((32, 32), T.float32)):
+    with T.Kernel(1):
+        T.gemm(A, B, C, clear_accum=True)
+
+
+source = tilelang.lower(product, target="sme").kernel_source
+kernel = tilelang.compile(product, target="sme", out_idx=[2])
+```
+
+The alias `sme2` normalizes to `{"kind": "c", "keys": ["sme2", "cpu"]}`.
+Plain `c`, `llvm`, and `auto` keep their existing selection rules.
+The launch grid is serial. Each generated kernel owns a fresh ZA and has a
+normal C calling convention. SME2 kernels also own ZT0. The compiler controls
+streaming mode entry and exit. The current execution path uses Cython.
+Disable `tl.cpu_parallel` and `tl.force_let_inline` for SME.
+
+The [Arm examples](../../examples/arm_sme/README.md) cover ZA tile views,
+vector groups, predication, a 4-bit projection, and stencil schedules.

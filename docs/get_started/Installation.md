@@ -162,6 +162,21 @@ Some useful CMake options you can toggle while configuring:
 - `-DUSE_ASCEND=ON|OFF` enables Ascend support (default ON on Linux).
 - `-DUSE_LLVM=ON` enables the LLVM backend for CPU codegen.
 
+### Arm SME on Apple Silicon
+
+Follow the developer build above. The CPU build includes the SME source
+emitter on all hosts. Running kernels locally requires a processor and OS
+with SME or SME2 enabled, plus a C++ compiler providing `arm_sme.h` and
+the streaming function attributes. The M4 examples use Apple Clang 21.
+
+```sh
+export CXX="$(xcrun --find clang++)"
+python -m pytest testing/python/target/test_tilelang_target_sme.py testing/python/arm_sme
+```
+
+The Apple stencil and INT4 examples require 512-bit streaming vectors.
+Source generation and target resolution work without Arm headers.
+
 (using-existing-tvm)=
 
 ### Building with Customized TVM Path
