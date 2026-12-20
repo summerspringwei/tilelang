@@ -1,0 +1,323 @@
+{
+  "backend": "sme-fused-expanded",
+  "fast_decode": true,
+  "torch_version": "2.16.0",
+  "threads": 4,
+  "prompt": "Count from one to twenty in digits, separated by commas.",
+  "input_ids": [
+    248045,
+    8678,
+    198,
+    24342,
+    286,
+    4879,
+    369,
+    716,
+    310,
+    974,
+    13,
+    248046,
+    198,
+    248045,
+    846,
+    198,
+    2427,
+    494,
+    799,
+    310,
+    16570,
+    303,
+    17955,
+    11,
+    18101,
+    539,
+    73982,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    248069
+  ],
+  "teacher": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "predictions": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "prefill_tokens": 35,
+  "decode_steps": 15,
+  "repeats": 3,
+  "baseline_s": [
+    [
+      0.4614010420627892,
+      0.902292079757899
+    ],
+    [
+      0.4850099580362439,
+      0.9000011277385056
+    ],
+    [
+      0.4956986252218485,
+      0.900069959461689
+    ]
+  ],
+  "stages": [
+    {
+      "phase": "decode",
+      "operator": "angles",
+      "time_ms": 0.189082,
+      "samples_ns": [
+        182333,
+        189082,
+        189417
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "argmax",
+      "time_ms": 1.278542,
+      "samples_ns": [
+        1283876,
+        1278542,
+        1273123
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "embed",
+      "time_ms": 0.142416,
+      "samples_ns": [
+        136791,
+        142416,
+        148583
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "full_attention",
+      "time_ms": 82.974787,
+      "samples_ns": [
+        82949796,
+        82974787,
+        83730754
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "inject",
+      "time_ms": 15.816786,
+      "samples_ns": [
+        15612879,
+        15816786,
+        16692205
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attention",
+      "time_ms": 249.046221,
+      "samples_ns": [
+        249046221,
+        248824765,
+        250086080
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "lm_head",
+      "time_ms": 55.188917,
+      "samples_ns": [
+        54832541,
+        55188917,
+        55437584
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mix",
+      "time_ms": 172.011844,
+      "samples_ns": [
+        171689959,
+        172011844,
+        173117447
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp",
+      "time_ms": 313.256741,
+      "samples_ns": [
+        313154590,
+        313256741,
+        314660488
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple",
+      "time_ms": 7.725709,
+      "samples_ns": [
+        7708082,
+        7725709,
+        7862789
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "angles",
+      "time_ms": 0.0905,
+      "samples_ns": [
+        91500,
+        88292,
+        90500
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "argmax",
+      "time_ms": 0.085833,
+      "samples_ns": [
+        85166,
+        85833,
+        89875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "embed",
+      "time_ms": 0.016917,
+      "samples_ns": [
+        20417,
+        16458,
+        16917
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "full_attention",
+      "time_ms": 19.270793,
+      "samples_ns": [
+        19270793,
+        19660207,
+        18742334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "inject",
+      "time_ms": 6.308459,
+      "samples_ns": [
+        6308459,
+        6469124,
+        6282880
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attention",
+      "time_ms": 116.158541,
+      "samples_ns": [
+        116158541,
+        116816044,
+        112574581
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "lm_head",
+      "time_ms": 3.657042,
+      "samples_ns": [
+        3657042,
+        3652833,
+        3683375
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mix",
+      "time_ms": 66.236656,
+      "samples_ns": [
+        66236656,
+        66966620,
+        65348579
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp",
+      "time_ms": 274.380795,
+      "samples_ns": [
+        275375542,
+        274380795,
+        251359707
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple",
+      "time_ms": 3.255667,
+      "samples_ns": [
+        3255667,
+        3198250,
+        3421875
+      ]
+    }
+  ],
+  "aten_prefill_and_one_decode": {
+    "aten.reshape.default": 932,
+    "aten.empty.memory_format": 2994,
+    "aten.view.dtype": 4786,
+    "aten.detach.default": 510,
+    "aten.flatten.using_ints": 186,
+    "aten.view.default": 2456,
+    "aten.slice.Tensor": 1012,
+    "aten.empty_like.default": 686,
+    "aten.split_with_sizes.default": 80,
+    "aten.numpy_T.default": 60,
+    "aten.zeros.default": 101,
+    "aten.contiguous.default": 110,
+    "aten.select.int": 46,
+    "aten.item.default": 42,
+    "aten.full.default": 1,
+    "aten.resolve_conj.default": 2,
+    "aten.resolve_neg.default": 2,
+    "aten.chunk.default": 20,
+    "aten.unsqueeze.default": 2,
+    "aten.lift_fresh.default": 1,
+    "aten.detach_.default": 1,
+    "aten.cat.default": 40
+  }
+}

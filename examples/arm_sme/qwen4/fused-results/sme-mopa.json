@@ -1,0 +1,1592 @@
+{
+  "backend": "sme-mopa",
+  "fast_decode": true,
+  "torch_version": "2.16.0",
+  "threads": 4,
+  "prompt": "Count from one to twenty in digits, separated by commas.",
+  "input_ids": [
+    248045,
+    8678,
+    198,
+    24342,
+    286,
+    4879,
+    369,
+    716,
+    310,
+    974,
+    13,
+    248046,
+    198,
+    248045,
+    846,
+    198,
+    2427,
+    494,
+    799,
+    310,
+    16570,
+    303,
+    17955,
+    11,
+    18101,
+    539,
+    73982,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    248069
+  ],
+  "teacher": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "predictions": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "prefill_tokens": 35,
+  "decode_steps": 15,
+  "repeats": 3,
+  "baseline_s": [
+    [
+      0.4765574592165649,
+      0.901465208735317
+    ],
+    [
+      0.47544091613963246,
+      0.9027773747220635
+    ],
+    [
+      0.5037325001321733,
+      0.8991575818508863
+    ]
+  ],
+  "operators": [
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 600,
+      "flops": 39321600,
+      "bytes_model": 49156800,
+      "best_gflops": 3.5299817645976805,
+      "time_ms": 11.238001,
+      "gflops": 3.4989852732705753,
+      "samples_ns": [
+        11238001,
+        11139321,
+        11240133
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 600,
+      "flops": 24580800,
+      "bytes_model": 29491200,
+      "best_gflops": 2.1633490087422684,
+      "time_ms": 11.548135,
+      "gflops": 2.1285514933796668,
+      "samples_ns": [
+        11705549,
+        11548135,
+        11362383
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2526720000,
+      "best_gflops": 121.09032869522598,
+      "time_ms": 20.807392,
+      "gflops": 120.94655591628207,
+      "samples_ns": [
+        20782687,
+        20807392,
+        20862754
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2526720000,
+      "best_gflops": 120.43055540667395,
+      "time_ms": 20.900986,
+      "gflops": 120.40496079945702,
+      "samples_ns": [
+        20896544,
+        20900986,
+        20956825
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "embed_tokens",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 123000,
+      "best_gflops": null,
+      "time_ms": 0.133085,
+      "gflops": null,
+      "samples_ns": [
+        133085,
+        150376,
+        130126
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 2.1612838557877967,
+      "time_ms": 0.285459,
+      "gflops": 2.1527434762960707,
+      "samples_ns": [
+        285459,
+        284331,
+        286170
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 15,
+      "flops": 62914560,
+      "bytes_model": 63168000,
+      "best_gflops": 122.19361555015188,
+      "time_ms": 0.515667,
+      "gflops": 122.00617840583168,
+      "samples_ns": [
+        514876,
+        517919,
+        515667
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 15,
+      "flops": 62914560,
+      "bytes_model": 63168000,
+      "best_gflops": 120.88306837439332,
+      "time_ms": 0.522709,
+      "gflops": 120.36249614986541,
+      "samples_ns": [
+        520458,
+        524835,
+        522709
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.conv_silu",
+      "impl": "SME2",
+      "detail": "width 4",
+      "calls": 450,
+      "flops": 29491200,
+      "bytes_model": 132710400,
+      "best_gflops": 1.7779262169542391,
+      "time_ms": 16.645926,
+      "gflops": 1.771676745409057,
+      "samples_ns": [
+        16587415,
+        16645926,
+        16774744
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.gated_delta",
+      "impl": "SME2",
+      "detail": "32x128x128",
+      "calls": 450,
+      "flops": 1657036800,
+      "bytes_model": 1909670400,
+      "best_gflops": 31.86105887310303,
+      "time_ms": 52.135542,
+      "gflops": 31.783246829964863,
+      "samples_ns": [
+        52008215,
+        52135542,
+        52282962
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_ab",
+      "impl": "torch",
+      "detail": "2048x64",
+      "calls": 450,
+      "flops": 117964800,
+      "bytes_model": 119865600,
+      "best_gflops": 11.85847372896026,
+      "time_ms": 10.101533,
+      "gflops": 11.677910669598367,
+      "samples_ns": [
+        10101533,
+        9947722,
+        10187174
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_qkvz",
+      "impl": "SME2",
+      "detail": "2048x12288",
+      "calls": 450,
+      "flops": 22649241600,
+      "bytes_model": 22662144000,
+      "best_gflops": 237.35694599473936,
+      "time_ms": 95.459706,
+      "gflops": 237.26494192219698,
+      "samples_ns": [
+        95459706,
+        95422704,
+        95664668
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 450,
+      "flops": 9244800,
+      "bytes_model": 11174400,
+      "best_gflops": 0.7877583873585093,
+      "time_ms": 11.988506,
+      "gflops": 0.7711386222770377,
+      "samples_ns": [
+        11735578,
+        12000637,
+        11988506
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.out_proj",
+      "impl": "SME2",
+      "detail": "4096x2048",
+      "calls": 450,
+      "flops": 7549747200,
+      "bytes_model": 7555276800,
+      "best_gflops": 181.14840368481148,
+      "time_ms": 41.730785,
+      "gflops": 180.9155327415959,
+      "samples_ns": [
+        41950700,
+        41730785,
+        41677139
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "lm_head",
+      "impl": "SME2",
+      "detail": "2048x248320",
+      "calls": 15,
+      "flops": 15256780800,
+      "bytes_model": 15264291840,
+      "best_gflops": 278.76682761204177,
+      "time_ms": 55.050708,
+      "gflops": 277.140501081294,
+      "samples_ns": [
+        54729542,
+        55050708,
+        55192417
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.experts.down",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 600,
+      "flops": 10066329600,
+      "bytes_model": 5078630400,
+      "best_gflops": 141.4452204364087,
+      "time_ms": 71.208669,
+      "gflops": 141.36382186837392,
+      "samples_ns": [
+        71325801,
+        71208669,
+        71167690
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.experts.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 600,
+      "flops": 20132659200,
+      "bytes_model": 10108108800,
+      "best_gflops": 168.4438833253228,
+      "time_ms": 119.542081,
+      "gflops": 168.4148295862442,
+      "samples_ns": [
+        119756033,
+        119542081,
+        119521462
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.gate",
+      "impl": "torch",
+      "detail": "2048x256",
+      "calls": 600,
+      "flops": 629145600,
+      "bytes_model": 631910400,
+      "best_gflops": 47.67923318616061,
+      "time_ms": 13.412665,
+      "gflops": 46.90683022352381,
+      "samples_ns": [
+        13195380,
+        13412665,
+        13534437
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert.down_proj",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 600,
+      "flops": 1258291200,
+      "bytes_model": 1261363200,
+      "best_gflops": 100.12263377760095,
+      "time_ms": 12.617703,
+      "gflops": 99.72426835534169,
+      "samples_ns": [
+        12567500,
+        12617703,
+        12694659
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2520268800,
+      "best_gflops": 119.58908700844091,
+      "time_ms": 21.151669,
+      "gflops": 118.97795866605136,
+      "samples_ns": [
+        21043579,
+        21151669,
+        21168443
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert_gate",
+      "impl": "torch",
+      "detail": "2048x1",
+      "calls": 600,
+      "flops": 2457600,
+      "bytes_model": 4916400,
+      "best_gflops": 1.8385012504292155,
+      "time_ms": 1.378822,
+      "gflops": 1.7823910555532185,
+      "samples_ns": [
+        1336741,
+        1435688,
+        1378822
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 600,
+      "flops": 39321600,
+      "bytes_model": 49156800,
+      "best_gflops": 3.4144341326708973,
+      "time_ms": 11.753787,
+      "gflops": 3.34544092044547,
+      "samples_ns": [
+        11516286,
+        11833987,
+        11753787
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 600,
+      "flops": 24580800,
+      "bytes_model": 29491200,
+      "best_gflops": 2.1277407945528837,
+      "time_ms": 11.614169,
+      "gflops": 2.1164493129039195,
+      "samples_ns": [
+        11614169,
+        11552535,
+        11826130
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2526720000,
+      "best_gflops": 122.1546412074279,
+      "time_ms": 20.686171,
+      "gflops": 121.65530295577659,
+      "samples_ns": [
+        20601611,
+        20686171,
+        20748378
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2526720000,
+      "best_gflops": 120.88439228724707,
+      "time_ms": 20.821376,
+      "gflops": 120.86532609564324,
+      "samples_ns": [
+        20818092,
+        20821376,
+        20879913
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 15,
+      "flops": 983040,
+      "bytes_model": 3686400,
+      "best_gflops": 0.905020866188489,
+      "time_ms": 1.095834,
+      "gflops": 0.897070176687345,
+      "samples_ns": [
+        1227082,
+        1095834,
+        1086207
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.key_proj",
+      "impl": "SME2",
+      "detail": "2048x8192",
+      "calls": 15,
+      "flops": 503316480,
+      "bytes_model": 503623680,
+      "best_gflops": 224.16546637628102,
+      "time_ms": 2.282539,
+      "gflops": 220.50728596532196,
+      "samples_ns": [
+        2282539,
+        2245290,
+        2289499
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_conv",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 2.697724239657231,
+      "time_ms": 0.230002,
+      "gflops": 2.6718028538882272,
+      "samples_ns": [
+        250917,
+        227792,
+        230002
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_key",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 1.5167116687974804,
+      "time_ms": 0.405793,
+      "gflops": 1.5143681630782198,
+      "samples_ns": [
+        405793,
+        405166,
+        406792
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_query",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 1.981791971826898,
+      "time_ms": 0.311122,
+      "gflops": 1.975173726062445,
+      "samples_ns": [
+        320876,
+        310083,
+        311122
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.ple_embedding.ngram_embedding",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 15,
+      "flops": 30720,
+      "bytes_model": 94080,
+      "best_gflops": 0.015722932449737284,
+      "time_ms": 1.961249,
+      "gflops": 0.015663487910000207,
+      "samples_ns": [
+        1953834,
+        1961249,
+        1966834
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.value_proj",
+      "impl": "torch",
+      "detail": "2048x2048",
+      "calls": 15,
+      "flops": 125829120,
+      "bytes_model": 125952000,
+      "best_gflops": 106.00957066792478,
+      "time_ms": 1.192958,
+      "gflops": 105.47657168148417,
+      "samples_ns": [
+        1213540,
+        1192958,
+        1186960
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.AV",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 150,
+      "flops": 52838400,
+      "bytes_model": 8040000,
+      "best_gflops": 7.494901000905968,
+      "time_ms": 7.058962,
+      "gflops": 7.48529316349911,
+      "samples_ns": [
+        7093332,
+        7058962,
+        7049913
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.QK",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 150,
+      "flops": 52838400,
+      "bytes_model": 8040000,
+      "best_gflops": 10.08244807114867,
+      "time_ms": 5.257958,
+      "gflops": 10.049224432755073,
+      "samples_ns": [
+        5316704,
+        5257958,
+        5240632
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.k_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 346200,
+      "bytes_model": 384000,
+      "best_gflops": 0.16989368149596737,
+      "time_ms": 2.049458,
+      "gflops": 0.1689227102970639,
+      "samples_ns": [
+        2055079,
+        2037745,
+        2049458
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.k_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 150,
+      "flops": 314572800,
+      "bytes_model": 315340800,
+      "best_gflops": 93.34845159036962,
+      "time_ms": 3.413872,
+      "gflops": 92.14545829486285,
+      "samples_ns": [
+        3369877,
+        3451625,
+        3413872
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.o_proj",
+      "impl": "SME2",
+      "detail": "4096x2048",
+      "calls": 150,
+      "flops": 2516582400,
+      "bytes_model": 2518425600,
+      "best_gflops": 183.16789806925595,
+      "time_ms": 13.746123,
+      "gflops": 183.0757952624169,
+      "samples_ns": [
+        13793704,
+        13739211,
+        13746123
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.q_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 2500800,
+      "bytes_model": 2534400,
+      "best_gflops": 0.8539026746261359,
+      "time_ms": 2.988792,
+      "gflops": 0.8367260083672601,
+      "samples_ns": [
+        2928671,
+        2988792,
+        3026801
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.q_proj",
+      "impl": "SME2",
+      "detail": "2048x8192",
+      "calls": 150,
+      "flops": 5033164800,
+      "bytes_model": 5036236800,
+      "best_gflops": 219.88764209877345,
+      "time_ms": 22.931745,
+      "gflops": 219.48459657125963,
+      "samples_ns": [
+        22931745,
+        22889712,
+        22965298
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 150,
+      "flops": 518400,
+      "bytes_model": 2803200,
+      "best_gflops": 0.1276597945278176,
+      "time_ms": 4.138913,
+      "gflops": 0.12525027706550004,
+      "samples_ns": [
+        4060793,
+        4138913,
+        4213789
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.v_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 150,
+      "flops": 314572800,
+      "bytes_model": 315340800,
+      "best_gflops": 99.23432176656151,
+      "time_ms": 3.176659,
+      "gflops": 99.0263040508912,
+      "samples_ns": [
+        3176659,
+        3170000,
+        3177629
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 40,
+      "flops": 91750400,
+      "bytes_model": 25570240,
+      "best_gflops": 70.32018345248753,
+      "time_ms": 1.307376,
+      "gflops": 70.17904566092693,
+      "samples_ns": [
+        1307376,
+        1320751,
+        1304752
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 40,
+      "flops": 46214080,
+      "bytes_model": 46530560,
+      "best_gflops": 7.59793083583342,
+      "time_ms": 7.53775,
+      "gflops": 6.13101787668734,
+      "samples_ns": [
+        7537750,
+        7861126,
+        6082456
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 200212480,
+      "best_gflops": 1193.895220698865,
+      "time_ms": 4.928998,
+      "gflops": 1191.3223742432033,
+      "samples_ns": [
+        4918376,
+        4931291,
+        4928998
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 200212480,
+      "best_gflops": 953.2700982941865,
+      "time_ms": 6.248623,
+      "gflops": 939.7311375642281,
+      "samples_ns": [
+        6269083,
+        6248623,
+        6159876
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "embed_tokens",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 287000,
+      "best_gflops": null,
+      "time_ms": 0.030458,
+      "gflops": null,
+      "samples_ns": [
+        30458,
+        29375,
+        37583
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 7.866226382978724,
+      "time_ms": 0.181917,
+      "gflops": 6.350984240065524,
+      "samples_ns": [
+        183209,
+        181917,
+        146875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 1,
+      "flops": 146800640,
+      "bytes_model": 5005312,
+      "best_gflops": 1183.4752745037972,
+      "time_ms": 0.124209,
+      "gflops": 1181.8840824738948,
+      "samples_ns": [
+        124209,
+        124042,
+        127208
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 1,
+      "flops": 146800640,
+      "bytes_model": 5005312,
+      "best_gflops": 990.5041563208464,
+      "time_ms": 0.148667,
+      "gflops": 987.4460371165087,
+      "samples_ns": [
+        153250,
+        148667,
+        148208
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 30,
+      "flops": 68812800,
+      "bytes_model": 39813120,
+      "best_gflops": 6.102995498991153,
+      "time_ms": 12.31721,
+      "gflops": 5.586719719806677,
+      "samples_ns": [
+        12431171,
+        12317210,
+        11275250
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.gated_delta",
+      "impl": "SME2",
+      "detail": "32x128x128",
+      "calls": 30,
+      "flops": 3866419200,
+      "bytes_model": 177707520,
+      "best_gflops": 103.43827005970545,
+      "time_ms": 37.394461,
+      "gflops": 103.39550555361662,
+      "samples_ns": [
+        37577791,
+        37394461,
+        37379001
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_ab",
+      "impl": "torch",
+      "detail": "2048x64",
+      "calls": 30,
+      "flops": 275251200,
+      "bytes_model": 12299520,
+      "best_gflops": 107.3960330946115,
+      "time_ms": 2.58433,
+      "gflops": 106.50776023185894,
+      "samples_ns": [
+        2562955,
+        2584330,
+        2631581
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_qkvz",
+      "impl": "SME2",
+      "detail": "2048x12288",
+      "calls": 30,
+      "flops": 52848230400,
+      "bytes_model": 1551237120,
+      "best_gflops": 2363.3667937948653,
+      "time_ms": 22.651293,
+      "gflops": 2333.1220164782644,
+      "samples_ns": [
+        22651293,
+        22663082,
+        22361417
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 30,
+      "flops": 21571200,
+      "bytes_model": 25812480,
+      "best_gflops": 2.80414032921142,
+      "time_ms": 8.324539,
+      "gflops": 2.591278628161872,
+      "samples_ns": [
+        8324539,
+        8533293,
+        7692625
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.out_proj",
+      "impl": "SME2",
+      "detail": "4096x2048",
+      "calls": 30,
+      "flops": 17616076800,
+      "bytes_model": 521011200,
+      "best_gflops": 2046.7835800709956,
+      "time_ms": 8.683126,
+      "gflops": 2028.7712973415335,
+      "samples_ns": [
+        8606712,
+        8724336,
+        8683126
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "lm_head",
+      "impl": "SME2",
+      "detail": "2048x248320",
+      "calls": 1,
+      "flops": 1017118720,
+      "bytes_model": 1017619456,
+      "best_gflops": 278.51958788293683,
+      "time_ms": 3.65575,
+      "gflops": 278.224364357519,
+      "samples_ns": [
+        3651875,
+        3655750,
+        3680916
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.down",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 23488102400,
+      "bytes_model": 3715670528,
+      "best_gflops": 423.0743850074677,
+      "time_ms": 56.222376,
+      "gflops": 417.77142965284855,
+      "samples_ns": [
+        56368292,
+        56222376,
+        55517666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 40,
+      "flops": 46976204800,
+      "bytes_model": 6922454016,
+      "best_gflops": 413.37493698338807,
+      "time_ms": 113.975998,
+      "gflops": 412.15874942371636,
+      "samples_ns": [
+        114027668,
+        113975998,
+        113640670
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.gate",
+      "impl": "torch",
+      "detail": "2048x256",
+      "calls": 40,
+      "flops": 1468006400,
+      "bytes_model": 48394240,
+      "best_gflops": 149.5130306454545,
+      "time_ms": 9.825871,
+      "gflops": 149.40216495820064,
+      "samples_ns": [
+        9825871,
+        9843583,
+        9818585
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert.down_proj",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 2936012800,
+      "bytes_model": 93716480,
+      "best_gflops": 933.6111259504603,
+      "time_ms": 3.158128,
+      "gflops": 929.6687151375752,
+      "samples_ns": [
+        3158128,
+        3162831,
+        3144792
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 179568640,
+      "best_gflops": 1136.5944858761525,
+      "time_ms": 5.187422,
+      "gflops": 1131.9737626898293,
+      "samples_ns": [
+        5166333,
+        5207832,
+        5187422
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert_gate",
+      "impl": "torch",
+      "detail": "2048x1",
+      "calls": 40,
+      "flops": 5734400,
+      "bytes_model": 5901040,
+      "best_gflops": 8.328334841352948,
+      "time_ms": 0.689209,
+      "gflops": 8.320262794014587,
+      "samples_ns": [
+        688541,
+        689209,
+        727580
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 40,
+      "flops": 91750400,
+      "bytes_model": 25570240,
+      "best_gflops": 68.95944225395303,
+      "time_ms": 1.345005,
+      "gflops": 68.21565719086546,
+      "samples_ns": [
+        1345005,
+        1330498,
+        1354743
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 40,
+      "flops": 46214080,
+      "bytes_model": 46530560,
+      "best_gflops": 7.700099520956467,
+      "time_ms": 7.487459,
+      "gflops": 6.172198071468571,
+      "samples_ns": [
+        7827960,
+        7487459,
+        6001751
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 200212480,
+      "best_gflops": 1182.6145939885498,
+      "time_ms": 4.968668,
+      "gflops": 1181.8108193181754,
+      "samples_ns": [
+        4968668,
+        4965291,
+        4971706
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 200212480,
+      "best_gflops": 947.4641487550953,
+      "time_ms": 6.228212,
+      "gflops": 942.8108099082048,
+      "samples_ns": [
+        6285670,
+        6228212,
+        6197623
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 1,
+      "flops": 2293760,
+      "bytes_model": 1359872,
+      "best_gflops": 3.605594128585733,
+      "time_ms": 0.671958,
+      "gflops": 3.413546680000833,
+      "samples_ns": [
+        671958,
+        684500,
+        636167
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.key_proj",
+      "impl": "SME2",
+      "detail": "2048x8192",
+      "calls": 1,
+      "flops": 1174405120,
+      "bytes_model": 34537472,
+      "best_gflops": 2324.017620029525,
+      "time_ms": 0.53275,
+      "gflops": 2204.420685124355,
+      "samples_ns": [
+        544000,
+        532750,
+        505334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_conv",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 8.284528069181624,
+      "time_ms": 0.157875,
+      "gflops": 7.318144101346002,
+      "samples_ns": [
+        157875,
+        164416,
+        139459
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_key",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 7.465925686591277,
+      "time_ms": 0.213958,
+      "gflops": 5.399900915132877,
+      "samples_ns": [
+        213958,
+        244375,
+        154750
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_query",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 7.21910010559794,
+      "time_ms": 0.160334,
+      "gflops": 7.205907667743586,
+      "samples_ns": [
+        165417,
+        160041,
+        160334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.ple_embedding.ngram_embedding",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 1,
+      "flops": 71680,
+      "bytes_model": 219520,
+      "best_gflops": 0.08458236278376037,
+      "time_ms": 0.859541,
+      "gflops": 0.08339334598349585,
+      "samples_ns": [
+        859541,
+        1050791,
+        847458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.value_proj",
+      "impl": "SME2",
+      "detail": "2048x2048",
+      "calls": 1,
+      "flops": 293601280,
+      "bytes_model": 8781824,
+      "best_gflops": 1184.4731417044882,
+      "time_ms": 0.250875,
+      "gflops": 1170.30903836572,
+      "samples_ns": [
+        255959,
+        247875,
+        250875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.AV",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 10,
+      "flops": 100352000,
+      "bytes_model": 6126400,
+      "best_gflops": 8.211272023014997,
+      "time_ms": 12.254457,
+      "gflops": 8.189020533508748,
+      "samples_ns": [
+        12221249,
+        12313167,
+        12254457
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.QK",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 10,
+      "flops": 100352000,
+      "bytes_model": 6126400,
+      "best_gflops": 38.46439843033119,
+      "time_ms": 2.616545,
+      "gflops": 38.352866088678006,
+      "samples_ns": [
+        2655000,
+        2616545,
+        2608958
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.index_qk_proj",
+      "impl": "SME2",
+      "detail": "2048x640",
+      "calls": 10,
+      "flops": 917504000,
+      "bytes_model": 28794880,
+      "best_gflops": 1069.5065487319846,
+      "time_ms": 0.865335,
+      "gflops": 1060.2876342688091,
+      "samples_ns": [
+        874667,
+        857876,
+        865335
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.k_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 47540,
+      "bytes_model": 48640,
+      "best_gflops": 0.44938084885149826,
+      "time_ms": 0.1075,
+      "gflops": 0.4422325581395349,
+      "samples_ns": [
+        107500,
+        109625,
+        105790
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.q_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 720880,
+      "bytes_model": 719360,
+      "best_gflops": 2.9214876535454772,
+      "time_ms": 0.262874,
+      "gflops": 2.7423023958246158,
+      "samples_ns": [
+        262874,
+        314167,
+        246751
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 20,
+      "flops": 286080,
+      "bytes_model": 875520,
+      "best_gflops": 1.1988835899456043,
+      "time_ms": 0.242417,
+      "gflops": 1.1801152559432713,
+      "samples_ns": [
+        238622,
+        249083,
+        242417
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.scores",
+      "impl": "torch",
+      "detail": "torch.float32",
+      "calls": 10,
+      "flops": 3225600,
+      "bytes_model": 813280,
+      "best_gflops": 13.679911447001794,
+      "time_ms": 0.236459,
+      "gflops": 13.641265504802101,
+      "samples_ns": [
+        250707,
+        235791,
+        236459
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.k_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 720760,
+      "bytes_model": 721920,
+      "best_gflops": 2.9727455703302867,
+      "time_ms": 0.247541,
+      "gflops": 2.911679277372233,
+      "samples_ns": [
+        247541,
+        268374,
+        242456
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.k_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 10,
+      "flops": 734003200,
+      "bytes_model": 23429120,
+      "best_gflops": 1009.1124935555938,
+      "time_ms": 0.727749,
+      "gflops": 1008.5938970716552,
+      "samples_ns": [
+        727375,
+        731875,
+        727749
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.o_proj",
+      "impl": "SME2",
+      "detail": "4096x2048",
+      "calls": 10,
+      "flops": 5872025600,
+      "bytes_model": 173670400,
+      "best_gflops": 1859.0448692073292,
+      "time_ms": 3.168208,
+      "gflops": 1853.421745036942,
+      "samples_ns": [
+        3168208,
+        3201959,
+        3158625
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.q_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 5748160,
+      "bytes_model": 5739520,
+      "best_gflops": 4.606358809976961,
+      "time_ms": 1.308001,
+      "gflops": 4.394614377206134,
+      "samples_ns": [
+        1330124,
+        1308001,
+        1247875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.q_proj",
+      "impl": "SME2",
+      "detail": "2048x8192",
+      "calls": 10,
+      "flops": 11744051200,
+      "bytes_model": 345374720,
+      "best_gflops": 2192.17863788723,
+      "time_ms": 5.370377,
+      "gflops": 2186.820627304191,
+      "samples_ns": [
+        5370377,
+        5433708,
+        5357251
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 10,
+      "flops": 1209600,
+      "bytes_model": 6540800,
+      "best_gflops": 1.0724982577223243,
+      "time_ms": 1.185999,
+      "gflops": 1.019899679510691,
+      "samples_ns": [
+        1185999,
+        1332625,
+        1127834
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.v_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 10,
+      "flops": 734003200,
+      "bytes_model": 23429120,
+      "best_gflops": 1081.5381940453772,
+      "time_ms": 0.680042,
+      "gflops": 1079.3498048649935,
+      "samples_ns": [
+        678666,
+        681625,
+        680042
+      ]
+    }
+  ],
+  "operators_s": [
+    [
+      0.5094223343767226,
+      0.922448914963752
+    ],
+    [
+      0.5130699169822037,
+      0.924894792959094
+    ],
+    [
+      0.4764184169471264,
+      0.9275127057917416
+    ]
+  ]
+}
