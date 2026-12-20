@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen4 operator profile · M4 Max</title>
+<style>
+:root{font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;color:#172535;background:#f1f5f8}
+body{max-width:1540px;margin:auto;padding:28px 3%}
+h1{font-size:clamp(24px,3vw,38px);font-weight:670;line-height:1.14;letter-spacing:-.04em;margin:.25em 0}
+header b{color:#006c62;font-size:12px;letter-spacing:.1em}
+p{max-width:1020px;color:#445466;margin:8px 0 14px}
+details{background:#e5edf2;padding:10px 16px;border-radius:8px}summary{cursor:pointer;font-weight:600}
+nav{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:23px 0 14px}label{font-size:12px;font-weight:600;color:#415369}
+select,input{display:block;border:1px solid #b8c5d0;background:white;padding:9px;border-radius:6px;font:14px -apple-system,sans-serif;color:#172535;margin-top:4px;max-width:100%}
+#count{margin-left:auto;padding-bottom:6px}small,footer{color:#5b6b79}
+section{overflow:auto;max-height:68vh;border:1px solid #d4dde4;border-radius:10px;background:white}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:right;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:9px 11px;border-bottom:1px solid #e4e9ef}
+th{position:sticky;top:0;z-index:2;background:#20364b;color:white;font-size:12px;font-weight:550}
+th button{background:transparent;color:white;font:inherit;border:0;cursor:pointer;padding:0}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left}th:first-child{z-index:3}td:first-child{background:#fff;font:12px ui-monospace,monospace;z-index:1}
+tr:hover td{background-color:#edf7f7}td:nth-child(6){font-weight:700;color:#016458}
+td:nth-child(9){background-image:linear-gradient(to right,#cdece4 var(--bar),transparent var(--bar))}
+footer{font-size:13px;margin:14px 0}
+</style>
+<header><b>APPLE M4 MAX &nbsp; / &nbsp; TILELANG SME2 &nbsp; / &nbsp; CPU</b>
+<h1>Qwen4-35B-A3B-FP8 operator throughput</h1>
+<p id="setup"></p></header>
+<details><summary>How to read the measurements</summary>
+<p>Each row combines calls to the same operator across all layers in one phase. Median and best use the full phase total from each replay. All throughput columns are GFLOP/s. Milliseconds show median cumulative time. Click a column heading to sort.</p>
+<p>DRAM gives 546 GB/s × modeled FLOPs per byte. Model takes the lower of DRAM and a measured compute reference when available. Local uses a measured CPU streaming rate in place of 546 GB/s. Neither model accounts for caching, conversion cost or launch latency. Results may exceed a reference. The hardware vendor does not specify a per-operator peak.</p>
+<p id="cal"></p>
+<p>SME2 includes the kernel launch. Compact experts expand FP8 weights in registers. Expanded experts consume BF16 weights. Subgroups split the compact prefill rows by tokens sharing a weight panel. ATen covers a separate diagnostic replay with higher dispatch overhead. Do not add those views together. Dashes indicate no meaningful FLOP count or no applicable compute reference.</p></details>
+<nav>
+<label>Backend<select id="backend"><option value="sme">Compact FP8</option><option value="sme-expanded">Expanded BF16</option><option value="">Both backends</option></select></label>
+<label>Phase<select id="phase"><option value="">Prefill and decode</option><option value="prefill">Prefill</option><option value="decode">Decode</option></select></label>
+<label>View<select id="view"><option value="main">All named operators</option><option value="SME2">TileLang SME2</option><option value="torch">PyTorch</option><option value="subgroup">Expert group breakdown</option><option value="ATen">ATen primitives</option></select></label>
+<label>Find an operator<input id="query" type="search" placeholder="e.g. experts or norm"></label>
+<small id="count"></small></nav>
+<section><table><thead><tr id="head"></tr></thead><tbody id="body"></tbody></table></section>
+<footer>FMA counts as two operations. K × N denotes input and output dimensions. The default sort shows the largest time costs first. All timing data is embedded in this file.</footer>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const n=x=>x==null?'—':x.toLocaleString('en-US',{maximumFractionDigits: x<1?4:2});
+el('setup').textContent='Batch 1 · '+data.prefill+' prompt tokens · '+data.decode+' cached decode steps · '+data.threads+' PyTorch threads · '+data.repeats+' timed replays after warmup';
+const cal=data.cal;
+el('cal').textContent='Peak local calibration in GFLOP/s — SME FP16 dot '+n(cal.sme_float16.best_gflops)+', BF16 dot '+n(cal.sme_bfloat16.best_gflops)+', FP32 MLA '+n(cal.sme_float32.best_gflops)+'. PyTorch BF16 matrix multiply '+n(cal.mm_bfloat16.best_gflops)+', FP32 '+n(cal.mm_float32.best_gflops)+'. Read bandwidth in GB/s — SME '+n(cal.sme_read.best_gb_s)+', PyTorch '+n(cal.torch_read.best_gb_s)+'.';
+if(cal.mopa_bfloat16_4)el('cal').textContent+=' MOPA with one and four workers (GFLOP/s) — BF16 '+n(cal.mopa_bfloat16_1.best_gflops)+' and '+n(cal.mopa_bfloat16_4.best_gflops)+', FP16 '+n(cal.mopa_float16_1.best_gflops)+' and '+n(cal.mopa_float16_4.best_gflops)+'. The local stream column uses the single-thread read reference.';
+const cols={operator:'Operator',phase:'Phase',backend:'Backend',impl:'Path',time_ms:'Time (ms)',best_gflops:'Best',gflops:'Median',model_gflops:'Model',best_percent:'Best / model',dram_gflops:'DRAM',compute_gflops:'Compute',local_stream_gflops:'Local',flop_per_byte:'FLOP/B',calls:'Calls',detail:'K × N or type'};
+let sort='time_ms',direction=-1;
+function render(){
+ const view=el('view').value, search=el('query').value.toLowerCase();
+ const rows=data.rows.filter(r=>(view==='main'?['SME2','torch'].includes(r.impl):view===r.impl)&&(!el('phase').value||r.phase===el('phase').value)&&(!el('backend').value||r.backend===el('backend').value)&&r.operator.toLowerCase().includes(search));
+ rows.sort((a,b)=>a[sort]==null?(b[sort]==null?0:1):b[sort]==null?-1:direction*(typeof a[sort]==='string'?a[sort].localeCompare(b[sort]):a[sort]-b[sort]));
+ el('body').replaceChildren();el('head').replaceChildren();
+ el('count').textContent=rows.length+' rows';
+ for(const k of Object.keys(cols)){
+  const th=document.createElement('th'),button=document.createElement('button');
+  button.textContent=cols[k]+(sort===k?(direction<0?' ↓':' ↑'):'');
+  button.onclick=()=>{direction=sort===k?-direction:-1;sort=k;render()};
+  th.append(button);el('head').append(th);
+ }
+ for(const r of rows){
+  const tr=document.createElement('tr');
+  for(const k of Object.keys(cols)){
+   const td=document.createElement('td'),x=r[k];
+   td.textContent=typeof x==='string'?x:n(x);
+   if(k==='best_percent'&&x!=null){td.textContent+='%';td.style.setProperty('--bar',Math.min(100,x)+'%')}
+   tr.append(td);
+  }
+  el('body').append(tr);
+ }
+}
+for(const id of ['backend','phase','view','query'])el(id).oninput=render;
+render();
+</script></html>
