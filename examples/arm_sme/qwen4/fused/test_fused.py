@@ -52,3 +52,45 @@ def test_schedule(m, compact):
     reduce_experts(32, 8, compact)(v if compact else words(v.bfloat16()), back, w, words(x), g, words(out))
     expected = (v.bfloat16()[back] * w.unsqueeze(-1)).sum(1) + g.sigmoid() * x
     torch.testing.assert_close(out, expected)
+
+
+@pytest.mark.parametrize("dilation", [1, 3])
+def test_history(dilation):
+    from .linear import conv
+    from ..delta import causal_silu
+
+    x = torch.randn(18, 256).bfloat16()
+    w = torch.randn(4, 256)
+    h = {}
+    z = torch.cat([conv(x[:13], w, h, 0, dilation), conv(x[13:], w, h, 13, dilation)])
+    ref = causal_silu(x.T.unsqueeze(0), w.T, 18, dilation)[0].T
+    torch.testing.assert_close(z, ref, atol=0.008, rtol=0.01)
+
+
+@pytest.mark.parametrize("tokens", [1, 21])
+def test_index_and_causal_attention(tokens):
+    from .attention import pool, select, attention
+
+    n = 21
+    q = torch.randn(tokens, 4, 128).bfloat16()
+    k = torch.randn(n, 1, 128).bfloat16()
+    pooled = torch.empty(n // 4, 1, 128).bfloat16()
+    pool(4, 128)(words(k[:20]).view(5, 4, 128), words(pooled))
+    torch.testing.assert_close(pooled, k[:20].view(5, 4, 128).mean(1, keepdim=True))
+    ids = torch.empty(tokens, 11, dtype=torch.int32)
+    select(4, 128, 4, 8)(q, pooled, torch.empty(n // 4), ids, n - tokens)
+    v = torch.randn_like(k)
+    gate = torch.randn_like(q)
+    out = torch.empty_like(q)
+    attention(4, 1, 128, 4, 4)(q, k, words(v), words(gate), ids, torch.empty(4, 16), words(out), 4)
+    for i in range(tokens):
+        count = n - tokens + i + 1
+        complete = count // 4
+        look = ids[i, : min(8, complete * 4) + count % 4]
+        assert (look >= 0).all() and (look < count).all()
+        if complete > 2:
+            ref_scores = (q[i].float() @ pooled[:complete, 0].float().T).relu().sum(0)
+            assert set(look[:8:4].div(4, rounding_mode="floor").tolist()) == set(ref_scores.topk(2).indices.tolist())
+        scores = (q[i] @ k[look, 0].T) / (128**0.5)
+        ref = (scores.float().softmax(-1).bfloat16() @ v[look, 0]) * gate[i].sigmoid()
+        torch.testing.assert_close(out[i], ref, atol=0.008, rtol=0.01)
