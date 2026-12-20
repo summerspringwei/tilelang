@@ -49,7 +49,7 @@ def measure(args, backend, scratch):
     record = {
         "backend": backend,
         "load_s": load_s,
-        "fast_decode": backend.startswith("sme-mopa") and not args.baseline_decode,
+        "fast_decode": backend.startswith(("sme-mopa", "sme-fused")) and not args.baseline_decode,
         "prompt_tokens": inputs.shape[1],
         "decode_steps": args.tokens - 1,
         "threads": args.threads,
@@ -69,7 +69,10 @@ def measure(args, backend, scratch):
     print(json.dumps(record, indent=2), flush=True)
     (scratch / f"{backend}.json").write_text(json.dumps(record))
     if args.profiles and backend.startswith("sme"):
-        from .profile_ops import profile_replay
+        if backend.startswith("sme-fused"):
+            from .fused.profile import profile_replay
+        else:
+            from .profile_ops import profile_replay
 
         args.profiles.mkdir(parents=True, exist_ok=True)
         report = dict(
@@ -107,6 +110,8 @@ def main():
     args = parser.parse_args()
     if min(args.tokens - 1, args.threads, args.repeats) < 1 or len(set(args.backends)) != len(args.backends):
         parser.error("Use distinct backends, at least two tokens, positive thread and repeat counts")
+    if args.baseline_decode and (args.worker or "").startswith("sme-fused"):
+        parser.error("Select sme-mopa for the baseline decode schedule")
     if args.worker:
         measure(args, args.worker, args.scratch)
         return
