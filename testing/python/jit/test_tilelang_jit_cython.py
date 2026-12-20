@@ -157,12 +157,15 @@ def test_scalar_parameter_output_shape_disk_cache(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("present", [(True, True), (True, False), (False, True), (False, False)])
-def test_cython_dynamic_symbol_shared_by_shape_and_stride(present):
+@pytest.mark.parametrize("bits", [32, 64])
+def test_cython_dynamic_symbol_shared_by_shape_and_stride(present, bits):
     """Each non-null carrier must retain whether it supplies a shape or stride."""
     from tilelang.engine.param import KernelParam
     from tilelang.jit.adapter.cython.adapter import CythonKernelAdapter, CythonKernelWrapper
 
-    size = tvm.tirx.Var("size", "int64")
+    import ctypes
+
+    size = tvm.tirx.Var("size", f"int{bits}")
     a_buffer = tvm.tirx.decl_buffer((2, 3), "float32", name="A", strides=(size, 1))
     b_buffer = tvm.tirx.decl_buffer((size,), "float32", name="B")
     func = tvm.tirx.PrimFunc(
@@ -175,6 +178,7 @@ def test_cython_dynamic_symbol_shared_by_shape_and_stride(present):
 
     class CaptureLibrary:
         def call(self, *args):
+            assert ctypes.sizeof(args[2]) * 8 == bits
             self.symbol = args[2].value
             return 0
 

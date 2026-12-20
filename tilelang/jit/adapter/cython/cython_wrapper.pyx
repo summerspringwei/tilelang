@@ -12,6 +12,7 @@ from tilelang.jit.adapter.base import output_allocation_stream
 cdef class CythonKernelWrapper:
     # Class attributes to store kernel configuration and library reference
     cdef:
+        list dynamic_arguments
         object dynamic_symbolic_map    # Maps dynamic dimensions to their corresponding tensor indices
         object dynamic_symbolic_sources  # Maps dynamic var names to ALL buffer carriers for cascaded None resolution
         object output_scalar_dim_map  # (output index, dimension index) -> scalar argument index
@@ -63,6 +64,14 @@ cdef class CythonKernelWrapper:
 
     def set_dynamic_symbolic_map(self, dynamic_symbolic_map):
         self.dynamic_symbolic_map = dynamic_symbolic_map
+        # Match the generated C signature even for arguments passed on the
+        # stack. On Darwin arm64, two int32 arguments share an eight-byte slot.
+        ctypes_for_dim = {"int32": ctypes.c_int32, "uint32": ctypes.c_uint32,
+                          "int64": ctypes.c_int64, "uint64": ctypes.c_uint64}
+        self.dynamic_arguments = [
+            (str(var), ctypes_for_dim[str(var.dtype)], source)
+            for var, source in dynamic_symbolic_map.items()
+        ]
         return self
 
     def set_dynamic_symbolic_sources(self, dynamic_symbolic_sources):
@@ -327,9 +336,8 @@ cdef class CythonKernelWrapper:
                 raise ValueError(f"Unsupported tensor type: {type(tensor)}")
 
         # Add dynamic dimension values to kernel arguments
-        for var, (ref_id, buffer_idx, shape_idx, stride_scale) in self.dynamic_symbolic_map.items():
+        for var_key, ctype, (ref_id, buffer_idx, shape_idx, stride_scale) in self.dynamic_arguments:
             # Cascaded resolution across all carrier buffers to handle None
-            var_key = str(var)
             sources = self.dynamic_symbolic_sources.get(var_key, [(ref_id, buffer_idx, shape_idx, stride_scale)])
             value = 0
             for src_ref_id, src_buf_idx, src_dim_idx, src_stride_scale in sources:
@@ -340,7 +348,7 @@ cdef class CythonKernelWrapper:
                     else:
                         value = tensor.stride(src_dim_idx) * src_stride_scale
                     break
-            call_args.append(ctypes.c_int64(value))
+            call_args.append(ctype(value))
 
         # Add CUDA stream to kernel arguments
         call_args.append(ctypes.c_void_p(stream))
