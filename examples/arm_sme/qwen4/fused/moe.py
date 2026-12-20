@@ -4,7 +4,7 @@ from functools import lru_cache
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
-from .pointwise import activate, project, words
+from .pointwise import swiglu, project, words
 from .vectors import add, op, read, store, rounded, s, scale
 
 
@@ -162,12 +162,10 @@ def mlp(layer, x):
     ids = ids[:blocks]
     a = torch.empty((rows, h), dtype=torch.float16 if compact else torch.bfloat16)
     gather(h, compact)(words(x), select[:rows], a.view(torch.uint16))
-    gate, up = experts.gate_up(a, ids, padded).chunk(2, -1)
-    hidden = activate(gate, up, "swiglu", half_output=compact)
+    hidden = swiglu(experts.gate_up(a, ids, padded), inverse if padded else None)
     routed = experts.down(hidden, ids, padded)
     shared = layer.shared_expert
-    g, u = project(shared.gate_up, x).chunk(2, -1)
-    values = project(shared.down_proj, activate(g, u, "swiglu"))
+    values = project(shared.down_proj, swiglu(project(shared.gate_up, x)))
     activation = project(layer.shared_expert_gate, x)
     y = torch.empty_like(x)
     reduce_experts(h, top, compact)(routed if compact else words(routed), inverse, weights, words(values), activation, words(y))

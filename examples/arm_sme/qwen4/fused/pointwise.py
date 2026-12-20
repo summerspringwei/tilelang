@@ -14,51 +14,56 @@ def words(x):
 
 
 @lru_cache(None)
-def activation(width, kind, fp32=False, half_output=False):
-    m = T.dynamic("m")
-    dtype = T.float32 if fp32 else T.uint16
-    if width % 16 or kind not in ("swiglu", "gate", "silu", "add"):
-        raise ValueError("Invalid activation")
+def packed_swiglu(width, compact, sparse):
+    """Read both halves of the projection directly. Leave padded output rows at zero."""
+    rows, active = T.dynamic("rows"), T.dynamic("active")
+    dtype = T.float32 if compact else T.uint16
+    if width % 16:
+        raise ValueError("Expected full SwiGLU vectors")
 
-    def block(x, y, z, i, j, pg):
-        if fp32:
+    def block(x, z, i, j, pg):
+        if compact:
             a = rounded(s.load(x[i, j], pg), pg)
-            b = rounded(s.load(y[i, j], pg), pg)
+            b = rounded(s.load(x[i, width + j], pg), pg)
         else:
             a = read(x[i, j], pg)
-            b = read(y[i, j], pg)
-        if kind == "swiglu":
-            out = mul(rounded(silu(a, pg), pg), b, pg)
-        elif kind == "gate":
-            out = mul(rounded(sigmoid(a, pg), pg), b, pg)
-        elif kind == "add":
-            out = add(a, b, pg)
-        else:
-            out = silu(a, pg)
-        if half_output:
+            b = read(x[i, width + j], pg)
+        out = mul(rounded(silu(a, pg), pg), b, pg)
+        if compact:
             v = op("svcvt_f16_f32_x", pg, rounded(out, pg))
             op("svst1h_u32", pg, T.access_ptr(z[i, j], "w"), op("svreinterpret_u32_f16", v), result="void")
         else:
             store(z[i, j], out, pg)
 
     @T.prim_func
-    def main(X: T.Tensor((m, width), dtype), Y: T.Tensor((m, width), dtype), Z: T.Tensor((m, width), T.uint16)):
+    def routed(X: T.Tensor((rows, 2 * width), dtype), Back: T.Tensor((active,), T.int32), Z: T.Tensor((rows, width), T.uint16)):
         with T.Kernel(1):
             pg = s.predicate()
-            for i, j in T.grid(m, width // 16):
-                block(X, Y, Z, i, j * 16, pg)
+            for r in T.serial(active):
+                i = Back[r]
+                if i < 0 or i >= rows:
+                    T.evaluate(T.ret(-1))
+                for j in T.serial(width // 16):
+                    block(X, Z, i, j * 16, pg)
 
-    return tilelang.compile(main, target="sme2")
+    @T.prim_func
+    def dense(X: T.Tensor((rows, 2 * width), dtype), Z: T.Tensor((rows, width), T.uint16)):
+        with T.Kernel(1):
+            pg = s.predicate()
+            for i, j in T.grid(rows, width // 16):
+                block(X, Z, i, j * 16, pg)
+
+    return tilelang.compile(routed if sparse else dense, target="sme2")
 
 
-def activate(x, y, kind, *, half_output=False):
-    n = x.shape[-1]
-    out = torch.empty(x.shape, dtype=torch.float16 if half_output else torch.bfloat16)
-    fp32 = x.dtype == torch.float32
-    if x.shape != y.shape or x.dtype != y.dtype:
-        raise ValueError("Activation input mismatch")
-    a, b = (x.contiguous(), y.contiguous()) if fp32 else (words(x), words(y))
-    activation(n, kind, fp32, half_output)(a.view(-1, n), b.view(-1, n), out.view(torch.uint16).view(-1, n))
+def swiglu(pair, back=None):
+    m, n = pair.shape
+    compact = pair.dtype == torch.float32
+    values = pair.contiguous() if compact else words(pair)
+    indices = () if back is None else (back.flatten(),)
+    allocate = torch.empty if back is None else torch.zeros
+    out = allocate(m, n // 2, dtype=torch.float16 if compact else torch.bfloat16)
+    packed_swiglu(n // 2, compact, back is not None)(values, *indices, out.view(torch.uint16))
     return out
 
 

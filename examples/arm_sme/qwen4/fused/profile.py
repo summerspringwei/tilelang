@@ -1,13 +1,27 @@
 """Measure the disjoint operator groups of the fused single-request executor."""
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from contextlib import ExitStack
 import json
 from statistics import median
 from time import perf_counter_ns
 from unittest.mock import patch
 
+from torch.utils._python_dispatch import TorchDispatchMode
+
 from . import model
+
+
+class DispatchCounts(TorchDispatchMode):
+    """Record host tensor operations outside the timing windows."""
+
+    def __init__(self):
+        super().__init__()
+        self.counts = Counter()
+
+    def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+        self.counts[str(func)] += 1
+        return func(*args, **(kwargs or {}))
 
 
 def profile_replay(engine, inputs, report, path):
@@ -54,4 +68,10 @@ def profile_replay(engine, inputs, report, path):
     for phase, name in sorted(runs[0]):
         samples = [run[phase, name] for run in runs]
         report["stages"].append(dict(phase=phase, operator=name, time_ms=median(samples) / 1e6, samples_ns=samples))
+    # Cover the prefill and first cached token with a fresh cache.
+    with DispatchCounts() as audit:
+        traced, _ = engine.run(inputs, 2, teacher=report["teacher"])
+    if traced.ids != report["predictions"][:2]:
+        raise ValueError("Tracing changed model predictions")
+    report["aten_prefill_and_one_decode"] = audit.counts
     path.write_text(json.dumps(report, indent=2) + "\n")

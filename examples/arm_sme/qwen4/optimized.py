@@ -135,7 +135,7 @@ class PanelExperts(nn.Module):
         blocks = ids.numel()
         if x.shape != (blocks * (16 if prompt else 1), self.k):
             raise ValueError("Mismatched activation and route count")
-        if self.compact:
+        if self.compact and x.dtype != torch.float16:
             x = x.half()
         if prompt:
             x = prepare(x, self.k).view(blocks, -1)

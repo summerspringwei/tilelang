@@ -5,8 +5,8 @@ from functools import lru_cache
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
-from .pointwise import words, normalize, project, activate
-from .vectors import s, read, rounded, mul, total, store, scale
+from .pointwise import words, normalize, project
+from .vectors import s, add, read, rounded, mul, total, store, scale
 from .linear import conv
 
 
@@ -128,6 +128,26 @@ def gate(groups, h):
     return tilelang.compile(main, target="sme2")
 
 
+@lru_cache(None)
+def lexical_residual(width):
+    m = T.dynamic("m")
+
+    @T.prim_func
+    def main(
+        X: T.Tensor((m, width), T.uint16),
+        Y: T.Tensor((m, width), T.uint16),
+        Conv: T.Tensor((m, width), T.uint16),
+        Out: T.Tensor((m, width), T.uint16),
+    ):
+        with T.Kernel(1):
+            pg = s.predicate()
+            for i, j in T.grid(m, width // 16):
+                v = rounded(add(read(Y[i, j * 16], pg), read(Conv[i, j * 16], pg), pg), pg)
+                store(Out[i, j * 16], add(read(X[i, j * 16], pg), v, pg), pg)
+
+    return tilelang.compile(main, target="sme2")
+
+
 def ple(layer, x, ids, state, offset):
     group, h = layer.hc_count, layer.hidden_size
     features = ngrams(layer.ple_embedding, ids, state)
@@ -137,4 +157,6 @@ def ple(layer, x, ids, state, offset):
     y = torch.empty_like(x)
     gate(group, h)(words(key).view(-1, group, h), words(query).view(-1, group, h), words(value), words(y).view(-1, group, h))
     extra = conv(normalize(y, layer.norm_conv), layer.taps, state, offset, layer.conv1d.dilation[0])
-    return activate(x, activate(y, extra, "add"), "add")
+    out = torch.empty_like(x)
+    lexical_residual(group * h)(words(x), words(y), words(extra), words(out))
+    return out

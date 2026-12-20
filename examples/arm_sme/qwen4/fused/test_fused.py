@@ -1,12 +1,13 @@
 """Unit comparisons for the TileLang-only arithmetic path."""
 
+import json
 from types import SimpleNamespace
 import torch
 import pytest
 
 pytest.importorskip("transformers.models.qwen4_moe")
 from tilelang.testing import requires_sme
-from .pointwise import activate, normalize, words, inject
+from .pointwise import swiglu, normalize, words, inject
 from .moe import route, gather, reduce_experts
 
 pytestmark = requires_sme(2)
@@ -27,7 +28,7 @@ def test_mix_ops():
     a = torch.randn(5, 256).bfloat16()
     g = torch.randn(5, 4).bfloat16()
     torch.testing.assert_close(inject(x, a, g), x + (2 * torch.sigmoid(g / 4).unsqueeze(-1) * a.unsqueeze(-2)).flatten(1))
-    torch.testing.assert_close(activate(x, x, "swiglu"), torch.nn.functional.silu(x) * x)
+    torch.testing.assert_close(swiglu(torch.cat((x, x), -1)), torch.nn.functional.silu(x) * x)
 
 
 @pytest.mark.parametrize("m", [1, 35])
@@ -101,13 +102,19 @@ def test_index_and_causal_attention(tokens):
 def test_fused_end_to_end(tmp_path, expanded):
     from ..checkpoint import load_model
     from ..test_qwen4 import tiny_checkpoint
-    from torch.utils._python_dispatch import TorchDispatchMode
+    from .profile import DispatchCounts
 
     tiny_checkpoint(tmp_path)
+    # Exercise both the full-history path and a cached step that completes
+    # the third group when the indexer can retain only two.
+    config = tmp_path / "config.json"
+    meta = json.loads(config.read_text())
+    meta["text_config"].update(output_gate_type="sigmoid", indexer_budget=8 if expanded else 2048, indexer_compress_ratio=4)
+    config.write_text(json.dumps(meta))
     suffix = "-expanded" if expanded else ""
     ref = load_model(tmp_path, "sme-mopa" + suffix)
     fast = load_model(tmp_path, "sme-fused" + suffix)
-    steps = [torch.arange(5, 17).view(1, 12), torch.tensor([[19]]), torch.tensor([[2]]), torch.tensor([[17]])]
+    steps = [torch.arange(5, 16).view(1, 11), torch.tensor([[19]]), torch.tensor([[2]]), torch.tensor([[17]])]
 
     def replay(model):
         state = None
@@ -124,36 +131,42 @@ def test_fused_end_to_end(tmp_path, expanded):
     for row in actual:
         assert fast.select_token(row) == int(row.argmax())
 
-    class Audit(TorchDispatchMode):
-        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
-            seen.add(str(func).split(".")[1])
-            return func(*args, **(kwargs or {}))
-
-    seen = set()
-    with Audit():
+    with DispatchCounts() as audit:
         repeat = replay(fast)
         fast.select_token(repeat[-1])
     torch.testing.assert_close(torch.stack(repeat), actual, atol=0, rtol=0)
-    assert not seen.intersection(
-        {
-            "add",
-            "mul",
-            "div",
-            "mm",
-            "bmm",
-            "addmm",
-            "mv",
-            "topk",
-            "silu",
-            "sigmoid",
-            "sum",
-            "mean",
-            "argmax",
-            "embedding",
-            "_softmax",
-            "_to_copy",
-        }
-    )
+    seen = {name.split(".")[1] for name in audit.counts}
+    assert seen <= {
+        "view",
+        "empty",
+        "slice",
+        "reshape",
+        "empty_like",
+        "detach",
+        "contiguous",
+        "chunk",
+        "flatten",
+        "split_with_sizes",
+        "zeros",
+        "numpy_T",
+        "select",
+        "item",
+        "cat",
+        "resolve_conj",
+        "resolve_neg",
+        "unsqueeze",
+        "full",
+        "clone",
+        "copy_",
+        "_local_scalar_dense",
+        "as_strided",
+        "alias",
+        "transpose",
+        "t",
+        "split",
+        "zero_",
+        "fill_",
+    }
 
 
 @pytest.mark.parametrize("activation", ["sigmoid", "silu"])
@@ -169,3 +182,19 @@ def test_recurrent_gate(activation):
     norm = torch.nn.functional.rms_norm(x.bfloat16().float(), (128,), eps=1e-6)
     expected = (norm.bfloat16() * w * gate(z.float())).bfloat16()
     torch.testing.assert_close(y, expected, atol=0.002, rtol=0.008)
+
+
+@pytest.mark.parametrize("compact", [True, False])
+def test_sparse_swiglu(compact):
+    pair = torch.randn(48, 1024)
+    keep = torch.tensor([[16, 4, 32, 20], [33, 1, 2, 17]], dtype=torch.int32)
+    x, y = pair.bfloat16().chunk(2, -1)
+    expected = torch.nn.functional.silu(x) * y
+    if compact:
+        expected = expected.half()
+    else:
+        pair = pair.bfloat16()
+    torch.testing.assert_close(swiglu(pair), expected, rtol=0.008, atol=0.001)
+    masked = torch.zeros_like(expected)
+    masked[keep] = expected[keep]
+    torch.testing.assert_close(swiglu(pair, keep), masked, rtol=0.008, atol=0.001)
