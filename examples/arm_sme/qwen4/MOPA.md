@@ -90,4 +90,3 @@ python -m examples.arm_sme.qwen4.profile_report "$D/m4-max-operators/calibration
 ```
 
 Use [calibrate.py](calibrate.py) to refresh the indexed DOT, PyTorch and bandwidth references on another machine. The kernels require SME2 with 512-bit streaming vectors.
-

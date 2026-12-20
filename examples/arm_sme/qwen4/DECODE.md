@@ -85,4 +85,3 @@ python -m examples.arm_sme.qwen4.benchmark --backends sme-mopa sme-mopa-expanded
 python -m examples.arm_sme.qwen4.profile_report "$D/m4-max-operators/calibration.json" \
     "$R/sme-mopa.json" "$R/sme-mopa-expanded.json" --panels "$D/mopa-results/panels.json" --out "$R"
 ```
-

@@ -4,6 +4,8 @@ A CPU text inference example for one unpadded request at a time on an Apple M4 M
 
 The CLI and `Engine()` default to **`sme-mopa`** with parallel batch-one decode. See the [decode measurements and bandwidth analysis](DECODE.md), [current operator profile](decode-results/operators.html) and [MOPA prefill design](MOPA.md). Pass `--baseline-decode` or `Engine(fast_decode=False)` to rerun the original MOPA schedule.
 
+For TileLang arithmetic throughout the text decoder, use **`--backend sme-fused`**. The [fused executor report](FUSED.md) covers operator fusion, numerical comparisons, dispatch tracing and dense weight compression.
+
 ## Run
 
 Use the [SME build instructions](../README.md) and the local TileLang checkout. Run these commands in the **TileLang repository root** on macOS. The tested environment uses Python 3.13, PyTorch 2.16.0, Apple Clang 21, Transformers 5.27.1 and safetensors 0.8.0.
@@ -29,6 +31,8 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 
 | Option | Routed expert weights | Execution |
 | --- | --- | --- |
+| `--backend sme-fused` | Packed FP8 and original scales | TileLang text operators, including attention, routing, activations and greedy selection |
+| `--backend sme-fused-expanded` | Convert FP8 to BF16 panels at load | Same fused execution with BF16 routed expert kernels |
 | `--backend sme-mopa` | Packed E4M3FN with original block scales | FP16 MOPA for grouped prompts, FP16 DOT and FP32 MLA for decode, BF16 dense panels |
 | `--backend sme-mopa-expanded` | Convert FP8 to BF16 panels at load | BF16 MOPA for grouped prompts, BF16 DOT for decode |
 | `--backend sme` | E4M3FN, original 128 × 128 multipliers | Decode in registers, SME2 FP16 dot with FP32 block accumulation |
@@ -36,7 +40,7 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 | `--backend torch` | Expand to BF16 at load | Transformers eager experts with a vectorized CPU convolution and PyTorch recurrent rule |
 | `--backend transformers` | Expand to BF16 at load | Original Transformers model computation with the same sharded embedding loader |
 
-The compact path stores 32.21 GB of expert codes and their scales. Expanding the experts adds about 32.21 GB of live weight data. All modes use file-backed FP8 n-gram lookups and the original BF16 dense weights. Peak memory also includes file mappings, packing temporaries, application and cache state. Run one model per process. The original `sme` and `sme-expanded` modes keep large dense matrices in PyTorch. The MOPA modes also pack eligible large projections for prefill. Use `--no-dense` to disable the dense replacements and projection fusions.
+The compact path stores 32.21 GB of expert codes and their scales. Expanding the experts adds about 32.21 GB of live weight data. All modes use file-backed FP8 n-gram lookups and the original BF16 dense weights. Peak memory also includes file mappings, packing temporaries, application and cache state. Run one model per process. The original `sme` and `sme-expanded` modes keep large dense matrices in PyTorch. The MOPA modes also pack eligible large projections for prefill. For MOPA comparisons, use `--no-dense` to disable the dense replacements and projection fusions. Both fused executors require dense panels and the optimized decode schedule.
 
 ## Implementation
 
