@@ -14,7 +14,7 @@ def words(x):
 
 
 @lru_cache(None)
-def activation(width, kind, fp32=False):
+def activation(width, kind, fp32=False, half_output=False):
     m = T.dynamic("m")
     dtype = T.float32 if fp32 else T.uint16
     if width % 16 or kind not in ("swiglu", "gate", "silu", "add"):
@@ -35,7 +35,11 @@ def activation(width, kind, fp32=False):
             out = add(a, b, pg)
         else:
             out = silu(a, pg)
-        store(z[i, j], out, pg)
+        if half_output:
+            v = op("svcvt_f16_f32_x", pg, rounded(out, pg))
+            op("svst1h_u32", pg, T.access_ptr(z[i, j], "w"), op("svreinterpret_u32_f16", v), result="void")
+        else:
+            store(z[i, j], out, pg)
 
     @T.prim_func
     def main(X: T.Tensor((m, width), dtype), Y: T.Tensor((m, width), dtype), Z: T.Tensor((m, width), T.uint16)):
@@ -47,14 +51,14 @@ def activation(width, kind, fp32=False):
     return tilelang.compile(main, target="sme2")
 
 
-def activate(x, y, kind):
+def activate(x, y, kind, *, half_output=False):
     n = x.shape[-1]
-    out = torch.empty(x.shape, dtype=torch.bfloat16)
+    out = torch.empty(x.shape, dtype=torch.float16 if half_output else torch.bfloat16)
     fp32 = x.dtype == torch.float32
     if x.shape != y.shape or x.dtype != y.dtype:
         raise ValueError("Activation input mismatch")
     a, b = (x.contiguous(), y.contiguous()) if fp32 else (words(x), words(y))
-    activation(n, kind, fp32)(a.view(-1, n), b.view(-1, n), words(out).view(-1, n))
+    activation(n, kind, fp32, half_output)(a.view(-1, n), b.view(-1, n), out.view(torch.uint16).view(-1, n))
     return out
 
 
@@ -113,7 +117,7 @@ def project(layer, x):
     if isinstance(layer, PanelLinear):
         return layer(x)
     n, k = layer.weight.shape
-    if k % 64 or layer.bias is not None:
+    if k % 64 or getattr(layer, "bias", None) is not None:
         raise ValueError("Unsupported projection")
     y = torch.empty((x.shape[0], n), dtype=torch.bfloat16)
     skinny(n, k)(words(x), words(layer.weight), y)

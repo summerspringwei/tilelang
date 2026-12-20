@@ -163,7 +163,7 @@ def mlp(layer, x):
     a = torch.empty((rows, h), dtype=torch.float16 if compact else torch.bfloat16)
     gather(h, compact)(words(x), select[:rows], a.view(torch.uint16))
     gate, up = experts.gate_up(a, ids, padded).chunk(2, -1)
-    hidden = activate(gate, up, "swiglu")
+    hidden = activate(gate, up, "swiglu", half_output=compact)
     routed = experts.down(hidden, ids, padded)
     shared = layer.shared_expert
     g, u = project(shared.gate_up, x).chunk(2, -1)
