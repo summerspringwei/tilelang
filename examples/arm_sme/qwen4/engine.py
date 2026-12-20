@@ -54,12 +54,13 @@ class Engine:
         scores = []
         step_input = inputs
         decode = 0.0
+        select = getattr(self.model, "select_token", None)
         for i in range(count):
             start = time.perf_counter()
             outputs = self.model(input_ids=step_input, cache=cache, use_cache=True, logits_to_keep=1, **(decode_options if i else {}))
             cache = outputs.cache
             logits = outputs.logits[0, -1]
-            token = int(logits.argmax())
+            token = select(logits) if select is not None else int(logits.argmax())
             elapsed = time.perf_counter() - start
             if i == 0:
                 prefill = elapsed

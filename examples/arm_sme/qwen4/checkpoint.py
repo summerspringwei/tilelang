@@ -11,7 +11,7 @@ from transformers import AutoConfig, AutoTokenizer, Qwen4MoeForCausalLM
 
 from .layers import Projection, RoutedExperts, install_dense, unpack_weight
 
-BACKENDS = ("sme", "sme-expanded", "sme-mopa", "sme-mopa-expanded", "torch", "transformers")
+BACKENDS = ("sme", "sme-expanded", "sme-mopa", "sme-mopa-expanded", "sme-fused", "sme-fused-expanded", "torch", "transformers")
 DEFAULT_MODEL = Path.home() / "Models" / "Qwen4-35B-A3B-FP8"
 PREFIX = "model.language_model."
 
@@ -88,7 +88,10 @@ class Weights:
 
 def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True, fast_decode=True):
     """Create a single-request CPU model. Backend 'torch' is the independent reference."""
-    mopa = backend.startswith("sme-mopa")
+    fused = backend.startswith("sme-fused")
+    if fused and not (dense and recurrent and fast_decode):
+        raise ValueError("Fused execution requires the full set of TileLang operators")
+    mopa = fused or backend.startswith("sme-mopa")
     if backend not in BACKENDS:
         raise ValueError("Unknown backend")
     if mopa:
@@ -127,7 +130,7 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
                     expert = unpack_weight(*weights.experts(i, config, down))
                     setattr(block.mlp.experts, name, nn.Parameter(expert, requires_grad=False))
             elif mopa:
-                compact = backend == "sme-mopa"
+                compact = backend in ("sme-mopa", "sme-fused")
                 block.mlp.experts = GroupedMLP(
                     PanelExperts(*weights.experts(i, config, False), compact, fast_decode=fast_decode),
                     PanelExperts(*weights.experts(i, config, True), compact, fast_decode=fast_decode),
@@ -154,7 +157,7 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
 
     if mopa and dense and recurrent:
         install_panels(model, fast_decode=fast_decode)
-        if fast_decode:
+        if fast_decode and not fused:
             from .decode import install_short_attention
 
             install_short_attention(model)
@@ -164,6 +167,10 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
         from .delta import install_delta
 
         install_delta(model, use_sme=backend.startswith("sme"), sequence=mopa, fast_decode=fast_decode)
+    if fused:
+        from .fused.model import FusedText
+
+        return FusedText(model).eval()
     return model.eval()
 
 

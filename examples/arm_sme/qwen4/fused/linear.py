@@ -6,7 +6,7 @@ import tilelang
 from tilelang.arm_sme import language as T
 
 from .pointwise import project, words
-from .vectors import s, op, read, rounded, store, silu, mul, scale, group_sum
+from .vectors import s, op, read, rounded, store, sigmoid, silu, mul, scale, group_sum
 
 
 @lru_cache(None)
@@ -99,24 +99,27 @@ def prepare_delta(heads, kh, d):
 
 
 @lru_cache(None)
-def gated_norm(d, eps):
+def gated_norm(d, eps, activation):
+    if activation not in ("silu", "sigmoid"):
+        raise ValueError(f"Unsupported recurrent gate {activation}")
+    gate = sigmoid if activation == "sigmoid" else silu
     m = T.dynamic("m")
 
     @T.prim_func
     def main(X: T.Tensor((m, d), T.float32), Z: T.Tensor((m, d), T.uint16), W: T.Tensor((d,), T.uint16), Y: T.Tensor((m, d), T.uint16)):
         with T.Kernel(1):
             pg = s.predicate()
-            pc = s.predicate(32, group=4)
             for i in T.serial(m):
                 s.zero()
-                for j in T.serial(d // 64):
-                    a = s.load(X[i, 64 * j], pc, 4)
+                # The reference casts the recurrent output to BF16 before RMSNorm.
+                with T.serial(d // 64) as j:
+                    a = s.join(*(rounded(s.load(X[i, 64 * j + 16 * g], pg), pg) for g in range(4)))
                     s.mla(0, a, a, pairwise=True)
                 inv = 1.0 / T.sqrt(group_sum(s.read_group(0), pg) / d + eps)
                 for j in T.serial(d // 16):
-                    x = rounded(scale(s.load(X[i, 16 * j], pg), inv, pg), pg)
+                    x = rounded(scale(rounded(s.load(X[i, 16 * j], pg), pg), inv, pg), pg)
                     weighted = rounded(mul(x, read(W[16 * j], pg), pg), pg)
-                    store(Y[i, 16 * j], mul(weighted, silu(read(Z[i, 16 * j], pg), pg), pg), pg)
+                    store(Y[i, 16 * j], mul(weighted, gate(read(Z[i, 16 * j], pg), pg), pg), pg)
 
     return tilelang.compile(main, target="sme2")
 
@@ -133,7 +136,7 @@ def linear_attention(module, x, cache, offset):
     v = torch.empty(m * heads, d)
     decay = torch.empty(m * heads)
     beta = torch.empty_like(decay)
-    prepare_delta(heads, kh, d)(words(raw), ab, layer.dt_bias.float(), module.decay_weight, q, k, v, decay, beta, m)
+    prepare_delta(heads, kh, d)(words(raw), ab, module.bias32, module.decay_weight, q, k, v, decay, beta, m)
     if "state" not in cache:
         cache["state"] = torch.zeros(heads, d, d)
     state = cache["state"]
@@ -143,5 +146,5 @@ def linear_attention(module, x, cache, offset):
     else:
         module.sequence(q, k, v, decay, beta, state, out.view(m, heads, d), module.workers)
     y = torch.empty(m * heads, d, dtype=torch.bfloat16)
-    gated_norm(d, layer.norm.variance_epsilon)(out, words(z).view(-1, d), words(layer.norm.weight), words(y))
+    gated_norm(d, layer.norm.variance_epsilon, layer.norm.activation)(out, words(z).view(-1, d), words(layer.norm.weight), words(y))
     return project(layer.out_proj, y.view(m, heads * d))

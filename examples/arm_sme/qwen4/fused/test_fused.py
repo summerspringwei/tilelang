@@ -94,3 +94,78 @@ def test_index_and_causal_attention(tokens):
         scores = (q[i] @ k[look, 0].T) / (128**0.5)
         ref = (scores.float().softmax(-1).bfloat16() @ v[look, 0]) * gate[i].sigmoid()
         torch.testing.assert_close(out[i], ref, atol=0.008, rtol=0.01)
+
+
+@pytest.mark.parametrize("expanded", [False, True])
+@torch.inference_mode()
+def test_fused_end_to_end(tmp_path, expanded):
+    from ..checkpoint import load_model
+    from ..test_qwen4 import tiny_checkpoint
+    from torch.utils._python_dispatch import TorchDispatchMode
+
+    tiny_checkpoint(tmp_path)
+    suffix = "-expanded" if expanded else ""
+    ref = load_model(tmp_path, "sme-mopa" + suffix)
+    fast = load_model(tmp_path, "sme-fused" + suffix)
+    steps = [torch.arange(5, 17).view(1, 12), torch.tensor([[19]]), torch.tensor([[2]]), torch.tensor([[17]])]
+
+    def replay(model):
+        state = None
+        output = []
+        for tokens in steps:
+            result = model(input_ids=tokens, cache=state, use_cache=True, logits_to_keep=1)
+            state = result.cache
+            output.append(result.logits[0, 0])
+        return output
+
+    expected = torch.stack(replay(ref))
+    actual = torch.stack(replay(fast))
+    assert torch.nn.functional.cosine_similarity(actual.float(), expected.float()).min() > 0.999
+    for row in actual:
+        assert fast.select_token(row) == int(row.argmax())
+
+    class Audit(TorchDispatchMode):
+        def __torch_dispatch__(self, func, types, args=(), kwargs=None):
+            seen.add(str(func).split(".")[1])
+            return func(*args, **(kwargs or {}))
+
+    seen = set()
+    with Audit():
+        repeat = replay(fast)
+        fast.select_token(repeat[-1])
+    torch.testing.assert_close(torch.stack(repeat), actual, atol=0, rtol=0)
+    assert not seen.intersection(
+        {
+            "add",
+            "mul",
+            "div",
+            "mm",
+            "bmm",
+            "addmm",
+            "mv",
+            "topk",
+            "silu",
+            "sigmoid",
+            "sum",
+            "mean",
+            "argmax",
+            "embedding",
+            "_softmax",
+            "_to_copy",
+        }
+    )
+
+
+@pytest.mark.parametrize("activation", ["sigmoid", "silu"])
+def test_recurrent_gate(activation):
+    from .linear import gated_norm
+
+    x = torch.randn(17, 128) * 0.001
+    z = torch.randn_like(x).bfloat16()
+    w = torch.randn(128).bfloat16()
+    y = torch.empty_like(z)
+    gated_norm(128, 1e-6, activation)(x, words(z), words(w), words(y))
+    gate = torch.sigmoid if activation == "sigmoid" else torch.nn.functional.silu
+    norm = torch.nn.functional.rms_norm(x.bfloat16().float(), (128,), eps=1e-6)
+    expected = (norm.bfloat16() * w * gate(z.float())).bfloat16()
+    torch.testing.assert_close(y, expected, atol=0.002, rtol=0.008)
