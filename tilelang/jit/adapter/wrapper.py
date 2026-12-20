@@ -910,6 +910,10 @@ class TLCPUSourceWrapper:
             _call_str += f"{function_name}({call_args})"
 
         # Wrap the kernel dispatch logic in an external C function
+        if self.prim_func.attrs and "tl.sme_parallel" in self.prim_func.attrs:
+            from tilelang.arm_sme.launch import parallel_call
+
+            return parallel_call(self.target, str(self.prim_func.attrs["tl.sme_parallel"]), function_args, def_args, _call_str)
         host_func = self.CALL_PREFIX.format(def_args, _call_str)
         return host_func
 
