@@ -1,0 +1,102 @@
+{
+  "prompt": "Count from one to twenty in digits, separated by commas.",
+  "reference": "torch",
+  "measurements": [
+    {
+      "backend": "torch",
+      "load_s": 26.23705341666937,
+      "prompt_tokens": 35,
+      "decode_steps": 15,
+      "threads": 4,
+      "samples_s": [
+        [
+          2.545717707835138,
+          2.281173501163721
+        ],
+        [
+          2.555039166007191,
+          2.2774490835145116
+        ],
+        [
+          2.5710049998015165,
+          2.3000805405899882
+        ]
+      ],
+      "prefill_s": 2.555039166007191,
+      "decode_s": 2.281173501163721,
+      "prefill_tok_s": 13.698420151693869,
+      "decode_tok_s": 6.5755629689490425,
+      "cosine_mean": 1.0,
+      "cosine_min": 0.9999998807907104,
+      "top1_matches": 16,
+      "top5_matches": 16,
+      "total_logits": 16,
+      "peak_rss_gib": 77.24723815917969,
+      "greedy_reference": "1, 2, 3, 4, 5, 6"
+    },
+    {
+      "backend": "sme",
+      "load_s": 24.32288079103455,
+      "prompt_tokens": 35,
+      "decode_steps": 15,
+      "threads": 4,
+      "samples_s": [
+        [
+          1.578843042254448,
+          1.5153844589367509
+        ],
+        [
+          1.5773669588379562,
+          1.5489703752100468
+        ],
+        [
+          1.6129447920247912,
+          1.5428352458402514
+        ]
+      ],
+      "prefill_s": 1.578843042254448,
+      "decode_s": 1.5428352458402514,
+      "prefill_tok_s": 22.168131386906644,
+      "decode_tok_s": 9.7223602069259,
+      "cosine_mean": 0.9830106496810913,
+      "cosine_min": 0.9126607179641724,
+      "top1_matches": 16,
+      "top5_matches": 16,
+      "total_logits": 16,
+      "peak_rss_gib": 61.37109375,
+      "greedy_reference": "1, 2, 3, 4, 5, 6"
+    },
+    {
+      "backend": "sme-expanded",
+      "load_s": 32.885709665715694,
+      "prompt_tokens": 35,
+      "decode_steps": 15,
+      "threads": 4,
+      "samples_s": [
+        [
+          1.4754840419627726,
+          1.2667986652813852
+        ],
+        [
+          1.5167080420069396,
+          1.2588246241211891
+        ],
+        [
+          1.4873914159834385,
+          1.2658787914551795
+        ]
+      ],
+      "prefill_s": 1.4873914159834385,
+      "decode_s": 1.2658787914551795,
+      "prefill_tok_s": 23.531129482052698,
+      "decode_tok_s": 11.849475716989371,
+      "cosine_mean": 0.9847865104675293,
+      "cosine_min": 0.9349355697631836,
+      "top1_matches": 16,
+      "top5_matches": 16,
+      "total_logits": 16,
+      "peak_rss_gib": 92.76715087890625,
+      "greedy_reference": "1, 2, 3, 4, 5, 6"
+    }
+  ]
+}

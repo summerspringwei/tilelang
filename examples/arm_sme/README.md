@@ -145,3 +145,23 @@ python examples/arm_sme/benchmark.py --sizes 256 512 1024 2048 4096 8192 --repea
 
 Each ratio divides median native time by median TileLang time. A ratio
 above one favors TileLang. See [M4 Max measurements](results.md).
+
+### Parallel SME tasks
+
+For independent invocations, pass `main.with_attr("tl.sme_parallel", "task")`
+to `tilelang.compile`, with `task: T.int32` in the signature. The Python caller
+passes a positive task count. Each invocation receives one zero-based task
+index and its own ZA state. Partition writes into disjoint ranges and avoid
+dependencies between tasks. On Apple systems the host wrapper uses synchronous
+Grand Central Dispatch outside the streaming function for counts above one.
+Other hosts run the same loop serially. The call returns a nonzero status if
+any task fails. Unannotated functions keep their usual launch behavior.
+See the [projection kernels](qwen4/mopa.py) for a worked example.
+
+### Qwen4 text generation
+
+[Qwen4-35B-A3B-FP8](qwen4/README.md) runs the Transformers text model with TileLang SME2
+kernels for routed experts, selected BF16 projections and gated delta attention.
+It includes a batch-one CLI, small correctness tests and a CPU benchmark.
+
+The [MOPA benchmark](qwen4/MOPA.md) includes packed GEMMs, full-model timing and operator profiles.

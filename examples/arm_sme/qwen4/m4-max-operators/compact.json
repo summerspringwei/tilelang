@@ -1,0 +1,7013 @@
+{
+  "backend": "sme",
+  "torch_version": "2.16.0",
+  "threads": 4,
+  "prompt": "Count from one to twenty in digits, separated by commas.",
+  "input_ids": [
+    248045,
+    8678,
+    198,
+    24342,
+    286,
+    4879,
+    369,
+    716,
+    310,
+    974,
+    13,
+    248046,
+    198,
+    248045,
+    846,
+    198,
+    2427,
+    494,
+    799,
+    310,
+    16570,
+    303,
+    17955,
+    11,
+    18101,
+    539,
+    73982,
+    13,
+    248046,
+    198,
+    248045,
+    74455,
+    198,
+    248068,
+    248069
+  ],
+  "teacher": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "predictions": [
+    16,
+    11,
+    220,
+    17,
+    11,
+    220,
+    18,
+    11,
+    220,
+    19,
+    11,
+    220,
+    20,
+    11,
+    220,
+    21
+  ],
+  "prefill_tokens": 35,
+  "decode_steps": 15,
+  "repeats": 3,
+  "baseline_s": [
+    [
+      1.5740155410021544,
+      1.5042392890900373
+    ],
+    [
+      1.5678909593261778,
+      1.4986746250651777
+    ],
+    [
+      1.5704030836932361,
+      1.5073271691799164
+    ]
+  ],
+  "operators": [
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 600,
+      "flops": 39321600,
+      "bytes_model": 49156800,
+      "best_gflops": 3.2593362050022474,
+      "time_ms": 12.161466,
+      "gflops": 3.233294407105196,
+      "samples_ns": [
+        12161466,
+        12064297,
+        12519970
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 600,
+      "flops": 24580800,
+      "bytes_model": 29491200,
+      "best_gflops": 2.1285522306596625,
+      "time_ms": 11.628254,
+      "gflops": 2.1138857131947755,
+      "samples_ns": [
+        11548131,
+        11628254,
+        13560534
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2527029600,
+      "best_gflops": 99.90949881335301,
+      "time_ms": 25.19658,
+      "gflops": 99.87793581509871,
+      "samples_ns": [
+        25196580,
+        25188620,
+        28861120
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "attn_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2536552800,
+      "best_gflops": 99.10993410950957,
+      "time_ms": 25.418945,
+      "gflops": 99.0042033609184,
+      "samples_ns": [
+        25391828,
+        25418945,
+        28240386
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "embed_tokens",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 123000,
+      "best_gflops": null,
+      "time_ms": 0.115376,
+      "gflops": null,
+      "samples_ns": [
+        113834,
+        115376,
+        151083
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 2.1087380239931917,
+      "time_ms": 0.29946,
+      "gflops": 2.052093768783811,
+      "samples_ns": [
+        299460,
+        291416,
+        346834
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 15,
+      "flops": 62914560,
+      "bytes_model": 63175740,
+      "best_gflops": 101.00655668222889,
+      "time_ms": 0.63429,
+      "gflops": 99.18895142600388,
+      "samples_ns": [
+        634290,
+        622876,
+        709624
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "hyper_connection_mixer.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 15,
+      "flops": 62914560,
+      "bytes_model": 63413820,
+      "best_gflops": 100.16886249472603,
+      "time_ms": 0.636085,
+      "gflops": 98.9090451747801,
+      "samples_ns": [
+        636085,
+        628085,
+        749167
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 450,
+      "flops": 29491200,
+      "bytes_model": 95846400,
+      "best_gflops": 0.8398593023789948,
+      "time_ms": 35.520455,
+      "gflops": 0.8302596349061407,
+      "samples_ns": [
+        35520455,
+        35114453,
+        40451704
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.gated_delta",
+      "impl": "SME2",
+      "detail": "32x128x128",
+      "calls": 450,
+      "flops": 1657036800,
+      "bytes_model": 1909670400,
+      "best_gflops": 31.443271014293373,
+      "time_ms": 52.716995,
+      "gflops": 31.432686935209414,
+      "samples_ns": [
+        52699250,
+        52716995,
+        55869194
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_a",
+      "impl": "torch",
+      "detail": "2048x32",
+      "calls": 450,
+      "flops": 58982400,
+      "bytes_model": 60854400,
+      "best_gflops": 8.56969876075691,
+      "time_ms": 6.954038,
+      "gflops": 8.48174830220945,
+      "samples_ns": [
+        6882669,
+        6954038,
+        7319966
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_b",
+      "impl": "torch",
+      "detail": "2048x32",
+      "calls": 450,
+      "flops": 58982400,
+      "bytes_model": 60854400,
+      "best_gflops": 9.641451651264347,
+      "time_ms": 6.308677,
+      "gflops": 9.34940875876194,
+      "samples_ns": [
+        6308677,
+        6117585,
+        7248093
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_qkv",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 450,
+      "flops": 15099494400,
+      "bytes_model": 15108710400,
+      "best_gflops": 145.92279320190397,
+      "time_ms": 103.494865,
+      "gflops": 145.89607320131293,
+      "samples_ns": [
+        103475914,
+        103494865,
+        107654613
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.in_proj_z",
+      "impl": "torch",
+      "detail": "2048x4096",
+      "calls": 450,
+      "flops": 7549747200,
+      "bytes_model": 7555276800,
+      "best_gflops": 133.67498380132506,
+      "time_ms": 56.619695,
+      "gflops": 133.34136116416735,
+      "samples_ns": [
+        56478385,
+        56619695,
+        58400044
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 450,
+      "flops": 9244800,
+      "bytes_model": 11174400,
+      "best_gflops": 0.8064584368325256,
+      "time_ms": 11.799832,
+      "gflops": 0.7834687815894328,
+      "samples_ns": [
+        11463455,
+        11799832,
+        13871165
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "linear_attn.out_proj",
+      "impl": "torch",
+      "detail": "4096x2048",
+      "calls": 450,
+      "flops": 7549747200,
+      "bytes_model": 7555276800,
+      "best_gflops": 136.45292639334488,
+      "time_ms": 55.406169,
+      "gflops": 136.2618519970222,
+      "samples_ns": [
+        55328584,
+        55406169,
+        57512485
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "lm_head",
+      "impl": "torch",
+      "detail": "2048x248320",
+      "calls": 15,
+      "flops": 15256780800,
+      "bytes_model": 15264291840,
+      "best_gflops": 157.07231529216344,
+      "time_ms": 97.186915,
+      "gflops": 156.98389850115112,
+      "samples_ns": [
+        97186915,
+        97132208,
+        100033000
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.experts.down",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 600,
+      "flops": 10066329600,
+      "bytes_model": 5078649600,
+      "best_gflops": 58.80974423938682,
+      "time_ms": 171.200361,
+      "gflops": 58.79853022038896,
+      "samples_ns": [
+        171167716,
+        171200361,
+        177646372
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.experts.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 600,
+      "flops": 20132659200,
+      "bytes_model": 10090924800,
+      "best_gflops": 61.43934750692955,
+      "time_ms": 328.41344,
+      "gflops": 61.30278712101429,
+      "samples_ns": [
+        327683480,
+        328413440,
+        335837716
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.gate",
+      "impl": "torch",
+      "detail": "2048x256",
+      "calls": 600,
+      "flops": 629145600,
+      "bytes_model": 631910400,
+      "best_gflops": 49.028348971757325,
+      "time_ms": 13.242089,
+      "gflops": 47.511053580745454,
+      "samples_ns": [
+        12832282,
+        13242089,
+        14603584
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert.down_proj",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 600,
+      "flops": 1258291200,
+      "bytes_model": 1263823200,
+      "best_gflops": 71.29635563321925,
+      "time_ms": 18.080048,
+      "gflops": 69.59556744539616,
+      "samples_ns": [
+        18080048,
+        17648745,
+        19514107
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert.gate_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 600,
+      "flops": 1258291200,
+      "bytes_model": 1261980000,
+      "best_gflops": 72.28697468996036,
+      "time_ms": 17.433279,
+      "gflops": 72.17754043860596,
+      "samples_ns": [
+        17406887,
+        17433279,
+        20997232
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert.up_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 600,
+      "flops": 1258291200,
+      "bytes_model": 1261980000,
+      "best_gflops": 71.23646431191226,
+      "time_ms": 17.745501,
+      "gflops": 70.90761765475091,
+      "samples_ns": [
+        17745501,
+        17663583,
+        19255837
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp.shared_expert_gate",
+      "impl": "torch",
+      "detail": "2048x1",
+      "calls": 600,
+      "flops": 2457600,
+      "bytes_model": 4916400,
+      "best_gflops": 1.2060621110209226,
+      "time_ms": 2.123456,
+      "gflops": 1.1573585701799332,
+      "samples_ns": [
+        2037706,
+        2123456,
+        2473200
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 600,
+      "flops": 39321600,
+      "bytes_model": 49156800,
+      "best_gflops": 4.898988634235734,
+      "time_ms": 8.100866,
+      "gflops": 4.853999560047037,
+      "samples_ns": [
+        8100866,
+        8026473,
+        9964407
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 600,
+      "flops": 24580800,
+      "bytes_model": 29491200,
+      "best_gflops": 2.227859665723165,
+      "time_ms": 11.375754,
+      "gflops": 2.160806219965727,
+      "samples_ns": [
+        11033370,
+        11375754,
+        13185342
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.input_mix_weight_down",
+      "impl": "SME2",
+      "detail": "8192x256",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2527029600,
+      "best_gflops": 93.96782533497229,
+      "time_ms": 26.836418,
+      "gflops": 93.77489946683644,
+      "samples_ns": [
+        26781320,
+        26836418,
+        31783175
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "mlp_hyper_connection.input_mix_weight_up",
+      "impl": "SME2",
+      "detail": "256x8192",
+      "calls": 600,
+      "flops": 2516582400,
+      "bytes_model": 2536552800,
+      "best_gflops": 99.3250694739634,
+      "time_ms": 25.394168,
+      "gflops": 99.10080141235578,
+      "samples_ns": [
+        25394168,
+        25336830,
+        28419500
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 15,
+      "flops": 983040,
+      "bytes_model": 3686400,
+      "best_gflops": 0.9453043938999095,
+      "time_ms": 1.090707,
+      "gflops": 0.9012869634099717,
+      "samples_ns": [
+        1090707,
+        1039919,
+        1189209
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.key_proj",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 15,
+      "flops": 503316480,
+      "bytes_model": 503623680,
+      "best_gflops": 142.59933674922124,
+      "time_ms": 3.541416,
+      "gflops": 142.12294743119702,
+      "samples_ns": [
+        3541416,
+        3529585,
+        3631457
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_conv",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 2.671826086956522,
+      "time_ms": 0.230748,
+      "gflops": 2.6631650111810288,
+      "samples_ns": [
+        230000,
+        230748,
+        257834
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_key",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 1.8659533056207547,
+      "time_ms": 0.330165,
+      "gflops": 1.8612511925855255,
+      "samples_ns": [
+        330165,
+        329333,
+        379919
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.norm_query",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 15,
+      "flops": 614520,
+      "bytes_model": 737280,
+      "best_gflops": 2.1102152383830335,
+      "time_ms": 0.295711,
+      "gflops": 2.0781100466333684,
+      "samples_ns": [
+        291212,
+        295711,
+        371206
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.ple_embedding.ngram_embedding",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 15,
+      "flops": 30720,
+      "bytes_model": 94080,
+      "best_gflops": 0.01628987493066728,
+      "time_ms": 1.892459,
+      "gflops": 0.016232848373465423,
+      "samples_ns": [
+        1885834,
+        1892459,
+        2162497
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "ple.value_proj",
+      "impl": "torch",
+      "detail": "2048x2048",
+      "calls": 15,
+      "flops": 125829120,
+      "bytes_model": 125952000,
+      "best_gflops": 119.63296960523601,
+      "time_ms": 1.053002,
+      "gflops": 119.4956134936116,
+      "samples_ns": [
+        1051793,
+        1053002,
+        1109751
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.AV",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 150,
+      "flops": 52838400,
+      "bytes_model": 54273600,
+      "best_gflops": 8.578759750435607,
+      "time_ms": 6.18808,
+      "gflops": 8.538738994970977,
+      "samples_ns": [
+        6159212,
+        6188080,
+        6568793
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.QK",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 150,
+      "flops": 52838400,
+      "bytes_model": 54273600,
+      "best_gflops": 2.128559800785907,
+      "time_ms": 24.875294,
+      "gflops": 2.124131678604482,
+      "samples_ns": [
+        24823545,
+        24875294,
+        26683385
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.indexer.index_qk_proj",
+      "impl": "torch",
+      "detail": "2048x640",
+      "calls": 150,
+      "flops": 393216000,
+      "bytes_model": 394022400,
+      "best_gflops": 77.93216253545899,
+      "time_ms": 5.065213,
+      "gflops": 77.63069391158871,
+      "samples_ns": [
+        5045619,
+        5065213,
+        5455292
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.indexer.k_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 96300,
+      "bytes_model": 115200,
+      "best_gflops": 0.0683546891458716,
+      "time_ms": 1.437333,
+      "gflops": 0.06699908789403708,
+      "samples_ns": [
+        1408828,
+        1437333,
+        1659084
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.indexer.q_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 327600,
+      "bytes_model": 345600,
+      "best_gflops": 0.14667824809936153,
+      "time_ms": 2.298161,
+      "gflops": 0.14254875963868502,
+      "samples_ns": [
+        2233460,
+        2298161,
+        2415750
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.indexer.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 300,
+      "flops": 144000,
+      "bytes_model": 460800,
+      "best_gflops": 0.054834582343264486,
+      "time_ms": 2.748498,
+      "gflops": 0.05239225205912466,
+      "samples_ns": [
+        2626080,
+        2748498,
+        3013255
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.indexer.scores",
+      "impl": "torch",
+      "detail": "torch.float32",
+      "calls": 150,
+      "flops": 1710080,
+      "bytes_model": 1188960,
+      "best_gflops": 1.697206687277004,
+      "time_ms": 1.054869,
+      "gflops": 1.6211302066891717,
+      "samples_ns": [
+        1054869,
+        1007585,
+        1303704
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.k_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 346200,
+      "bytes_model": 384000,
+      "best_gflops": 0.172392329487454,
+      "time_ms": 2.009921,
+      "gflops": 0.17224557582113925,
+      "samples_ns": [
+        2008210,
+        2009921,
+        2138153
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.k_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 150,
+      "flops": 314572800,
+      "bytes_model": 315495000,
+      "best_gflops": 70.86889944780108,
+      "time_ms": 4.444255,
+      "gflops": 70.78189707836296,
+      "samples_ns": [
+        4438799,
+        4444255,
+        5278666
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.o_proj",
+      "impl": "torch",
+      "detail": "4096x2048",
+      "calls": 150,
+      "flops": 2516582400,
+      "bytes_model": 2518425600,
+      "best_gflops": 136.4725381938417,
+      "time_ms": 18.443664,
+      "gflops": 136.4469879737562,
+      "samples_ns": [
+        18443664,
+        18440211,
+        19096125
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.q_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 150,
+      "flops": 2500800,
+      "bytes_model": 2534400,
+      "best_gflops": 1.0933457964028188,
+      "time_ms": 2.378584,
+      "gflops": 1.0513818305344693,
+      "samples_ns": [
+        2287291,
+        2378584,
+        2793084
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.q_proj",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 150,
+      "flops": 5033164800,
+      "bytes_model": 5036236800,
+      "best_gflops": 146.09260644390397,
+      "time_ms": 34.619751,
+      "gflops": 145.3841999036908,
+      "samples_ns": [
+        34451879,
+        34619751,
+        36027710
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 150,
+      "flops": 518400,
+      "bytes_model": 2803200,
+      "best_gflops": 0.13097378402059198,
+      "time_ms": 4.031879,
+      "gflops": 0.1285752871055902,
+      "samples_ns": [
+        3958044,
+        4031879,
+        4227238
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "self_attn.v_proj",
+      "impl": "SME2",
+      "detail": "2048x512",
+      "calls": 150,
+      "flops": 314572800,
+      "bytes_model": 315495000,
+      "best_gflops": 74.08898701281572,
+      "time_ms": 4.30479,
+      "gflops": 73.07506289505412,
+      "samples_ns": [
+        4245878,
+        4304790,
+        4459918
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 40,
+      "flops": 91750400,
+      "bytes_model": 25570240,
+      "best_gflops": 72.89981900265536,
+      "time_ms": 1.267333,
+      "gflops": 72.39644197697054,
+      "samples_ns": [
+        1267333,
+        1258582,
+        1269957
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 40,
+      "flops": 46214080,
+      "bytes_model": 46530560,
+      "best_gflops": 6.931633370715752,
+      "time_ms": 6.919497,
+      "gflops": 6.678820729310237,
+      "samples_ns": [
+        6919497,
+        6667127,
+        7533085
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.input_mix_weight_down",
+      "impl": "torch",
+      "detail": "8192x256",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 191426560,
+      "best_gflops": 161.58258666837202,
+      "time_ms": 36.345043,
+      "gflops": 161.56331414988284,
+      "samples_ns": [
+        36340708,
+        36345043,
+        36420001
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "attn_hyper_connection.input_mix_weight_up",
+      "impl": "torch",
+      "detail": "256x8192",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 191426560,
+      "best_gflops": 148.48236988157495,
+      "time_ms": 39.635749,
+      "gflops": 148.14973220261336,
+      "samples_ns": [
+        39635749,
+        39546955,
+        39702585
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "embed_tokens",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 287000,
+      "best_gflops": null,
+      "time_ms": 0.025833,
+      "gflops": null,
+      "samples_ns": [
+        27292,
+        25750,
+        25833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 6.979207693515845,
+      "time_ms": 0.179583,
+      "gflops": 6.4335265587499935,
+      "samples_ns": [
+        165542,
+        199750,
+        179583
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.input_mix_weight_down",
+      "impl": "torch",
+      "detail": "8192x256",
+      "calls": 1,
+      "flops": 146800640,
+      "bytes_model": 4785664,
+      "best_gflops": 161.7563043914221,
+      "time_ms": 0.907667,
+      "gflops": 161.73402800806903,
+      "samples_ns": [
+        909833,
+        907667,
+        907542
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "hyper_connection_mixer.input_mix_weight_up",
+      "impl": "torch",
+      "detail": "256x8192",
+      "calls": 1,
+      "flops": 146800640,
+      "bytes_model": 4785664,
+      "best_gflops": 149.32680150099227,
+      "time_ms": 0.995333,
+      "gflops": 147.48897102778668,
+      "samples_ns": [
+        995333,
+        983083,
+        995833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 30,
+      "flops": 68812800,
+      "bytes_model": 39813120,
+      "best_gflops": 2.052071468584917,
+      "time_ms": 35.217627,
+      "gflops": 1.953930626842064,
+      "samples_ns": [
+        35217627,
+        33533335,
+        36326291
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.gated_delta",
+      "impl": "SME2",
+      "detail": "32x128x128",
+      "calls": 1050,
+      "flops": 3866419200,
+      "bytes_model": 4455897600,
+      "best_gflops": 40.574438172120985,
+      "time_ms": 95.558298,
+      "gflops": 40.461365270444645,
+      "samples_ns": [
+        95558298,
+        95649449,
+        95291996
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_a",
+      "impl": "torch",
+      "detail": "2048x32",
+      "calls": 30,
+      "flops": 137625600,
+      "bytes_model": 8300160,
+      "best_gflops": 97.27056967616905,
+      "time_ms": 1.42375,
+      "gflops": 96.6641615452151,
+      "samples_ns": [
+        1414874,
+        1423750,
+        1434125
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_b",
+      "impl": "torch",
+      "detail": "2048x32",
+      "calls": 30,
+      "flops": 137625600,
+      "bytes_model": 8300160,
+      "best_gflops": 99.2909520635113,
+      "time_ms": 1.38921,
+      "gflops": 99.06752758762174,
+      "samples_ns": [
+        1386084,
+        1389210,
+        1408249
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_qkv",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 30,
+      "flops": 35232153600,
+      "bytes_model": 1028136960,
+      "best_gflops": 164.5645216319102,
+      "time_ms": 214.124371,
+      "gflops": 164.54060523544982,
+      "samples_ns": [
+        214124371,
+        214093252,
+        214235002
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.in_proj_z",
+      "impl": "torch",
+      "detail": "2048x4096",
+      "calls": 30,
+      "flops": 17616076800,
+      "bytes_model": 516218880,
+      "best_gflops": 163.96460059170894,
+      "time_ms": 107.487833,
+      "gflops": 163.88903104968168,
+      "samples_ns": [
+        107491037,
+        107438293,
+        107487833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 30,
+      "flops": 21571200,
+      "bytes_model": 25812480,
+      "best_gflops": 2.4823137789979857,
+      "time_ms": 8.807753,
+      "gflops": 2.449115001294882,
+      "samples_ns": [
+        8807753,
+        8689957,
+        8979666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "linear_attn.out_proj",
+      "impl": "torch",
+      "detail": "4096x2048",
+      "calls": 30,
+      "flops": 17616076800,
+      "bytes_model": 516218880,
+      "best_gflops": 162.6751944690084,
+      "time_ms": 108.388374,
+      "gflops": 162.5273647891424,
+      "samples_ns": [
+        108289877,
+        108388374,
+        108422375
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "lm_head",
+      "impl": "torch",
+      "detail": "2048x248320",
+      "calls": 1,
+      "flops": 1017118720,
+      "bytes_model": 1017619456,
+      "best_gflops": 157.16793264540857,
+      "time_ms": 6.493916,
+      "gflops": 156.62640539237034,
+      "samples_ns": [
+        6471541,
+        6493916,
+        6512291
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.down",
+      "impl": "SME2",
+      "detail": "512x2048",
+      "calls": 120,
+      "flops": 23488102400,
+      "bytes_model": 5196366816,
+      "best_gflops": 140.4118331413021,
+      "time_ms": 167.788412,
+      "gflops": 139.98643958797345,
+      "samples_ns": [
+        167788412,
+        167280078,
+        169102124
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.down.rows1",
+      "impl": "subgroup",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 4110417920,
+      "bytes_model": 2073781920,
+      "best_gflops": 62.893022990219094,
+      "time_ms": 65.384707,
+      "gflops": 62.865127161921826,
+      "samples_ns": [
+        65355706,
+        65384707,
+        65679705
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.down.rows2",
+      "impl": "subgroup",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 4915724288,
+      "bytes_model": 1250838096,
+      "best_gflops": 118.2588474836481,
+      "time_ms": 41.646832,
+      "gflops": 118.03357066871257,
+      "samples_ns": [
+        41646832,
+        41567497,
+        41708543
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.down.rows4",
+      "impl": "subgroup",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 14461960192,
+      "bytes_model": 1871746800,
+      "best_gflops": 239.7226892497488,
+      "time_ms": 60.785874,
+      "gflops": 237.91646381526076,
+      "samples_ns": [
+        60785874,
+        60327874,
+        61713876
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.gate_up",
+      "impl": "SME2",
+      "detail": "2048x1024",
+      "calls": 120,
+      "flops": 46976204800,
+      "bytes_model": 10278026208,
+      "best_gflops": 143.0820384258699,
+      "time_ms": 328.610625,
+      "gflops": 142.9540046065157,
+      "samples_ns": [
+        328610625,
+        328316575,
+        329374789
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.gate_up.rows1",
+      "impl": "subgroup",
+      "detail": "2048x1024",
+      "calls": 40,
+      "flops": 8220835840,
+      "bytes_model": 4127485600,
+      "best_gflops": 63.77254524925428,
+      "time_ms": 128.952752,
+      "gflops": 63.75075919279334,
+      "samples_ns": [
+        128952752,
+        128908699,
+        129075040
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.gate_up.rows2",
+      "impl": "subgroup",
+      "detail": "2048x1024",
+      "calls": 40,
+      "flops": 9831448576,
+      "bytes_model": 2477668944,
+      "best_gflops": 120.98222025211736,
+      "time_ms": 81.48917,
+      "gflops": 120.6473028992687,
+      "samples_ns": [
+        81263582,
+        81489170,
+        81537584
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.experts.gate_up.rows4",
+      "impl": "subgroup",
+      "detail": "2048x1024",
+      "calls": 40,
+      "flops": 28923920384,
+      "bytes_model": 3672871664,
+      "best_gflops": 245.2869554386053,
+      "time_ms": 118.394291,
+      "gflops": 244.30164782185318,
+      "samples_ns": [
+        118394291,
+        117918706,
+        118762165
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.gate",
+      "impl": "torch",
+      "detail": "2048x256",
+      "calls": 40,
+      "flops": 1468006400,
+      "bytes_model": 48394240,
+      "best_gflops": 150.98163863525124,
+      "time_ms": 9.733666,
+      "gflops": 150.8174206922654,
+      "samples_ns": [
+        9733666,
+        9744669,
+        9723079
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert.down_proj",
+      "impl": "torch",
+      "detail": "512x2048",
+      "calls": 40,
+      "flops": 2936012800,
+      "bytes_model": 91054080,
+      "best_gflops": 153.19792490767205,
+      "time_ms": 19.176085,
+      "gflops": 153.10804056198123,
+      "samples_ns": [
+        19178584,
+        19164834,
+        19176085
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert.gate_proj",
+      "impl": "torch",
+      "detail": "2048x512",
+      "calls": 40,
+      "flops": 2936012800,
+      "bytes_model": 91054080,
+      "best_gflops": 157.6699913802793,
+      "time_ms": 18.656247,
+      "gflops": 157.37424574192227,
+      "samples_ns": [
+        18621253,
+        18672163,
+        18656247
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert.up_proj",
+      "impl": "torch",
+      "detail": "2048x512",
+      "calls": 40,
+      "flops": 2936012800,
+      "bytes_model": 91054080,
+      "best_gflops": 157.9934744028817,
+      "time_ms": 18.593543,
+      "gflops": 157.90496733193885,
+      "samples_ns": [
+        18583127,
+        18603001,
+        18593543
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp.shared_expert_gate",
+      "impl": "torch",
+      "detail": "2048x1",
+      "calls": 40,
+      "flops": 5734400,
+      "bytes_model": 5901040,
+      "best_gflops": 7.992206260914649,
+      "time_ms": 0.727541,
+      "gflops": 7.881892566879392,
+      "samples_ns": [
+        727541,
+        717499,
+        746165
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.block_inject_weight",
+      "impl": "torch",
+      "detail": "8192x4",
+      "calls": 40,
+      "flops": 91750400,
+      "bytes_model": 25570240,
+      "best_gflops": 73.15883730980778,
+      "time_ms": 1.260878,
+      "gflops": 72.76707183407117,
+      "samples_ns": [
+        1260878,
+        1254126,
+        1284082
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.hc_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 40,
+      "flops": 46214080,
+      "bytes_model": 46530560,
+      "best_gflops": 6.821602718126621,
+      "time_ms": 7.258043,
+      "gflops": 6.367292119928195,
+      "samples_ns": [
+        7258043,
+        6774666,
+        8029502
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.input_mix_weight_down",
+      "impl": "torch",
+      "detail": "8192x256",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 191426560,
+      "best_gflops": 161.35910377939186,
+      "time_ms": 36.42329,
+      "gflops": 161.2162328004966,
+      "samples_ns": [
+        36469250,
+        36391040,
+        36423290
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "mlp_hyper_connection.input_mix_weight_up",
+      "impl": "torch",
+      "detail": "256x8192",
+      "calls": 40,
+      "flops": 5872025600,
+      "bytes_model": 191426560,
+      "best_gflops": 147.84511398451068,
+      "time_ms": 39.731501,
+      "gflops": 147.79269476881834,
+      "samples_ns": [
+        39731501,
+        39717414,
+        39786129
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.conv_silu",
+      "impl": "torch",
+      "detail": "width 4",
+      "calls": 1,
+      "flops": 2293760,
+      "bytes_model": 1359872,
+      "best_gflops": 4.710376027550574,
+      "time_ms": 0.664459,
+      "gflops": 3.452071534887781,
+      "samples_ns": [
+        664459,
+        696917,
+        486959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.key_proj",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 1,
+      "flops": 1174405120,
+      "bytes_model": 34271232,
+      "best_gflops": 164.91655910064696,
+      "time_ms": 7.131417,
+      "gflops": 164.68047233810617,
+      "samples_ns": [
+        7121208,
+        7132000,
+        7131417
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_conv",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 8.36708356568151,
+      "time_ms": 0.139667,
+      "gflops": 8.27219028116878,
+      "samples_ns": [
+        145125,
+        139667,
+        138083
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_key",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 7.653415828138766,
+      "time_ms": 0.159292,
+      "gflops": 7.253044722898827,
+      "samples_ns": [
+        159292,
+        189916,
+        150959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.norm_query",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 1,
+      "flops": 1155352,
+      "bytes_model": 1163264,
+      "best_gflops": 8.105344389723731,
+      "time_ms": 0.167375,
+      "gflops": 6.902775205377147,
+      "samples_ns": [
+        167375,
+        184916,
+        142542
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.ple_embedding.ngram_embedding",
+      "impl": "torch",
+      "detail": "lookup",
+      "calls": 1,
+      "flops": 71680,
+      "bytes_model": 219520,
+      "best_gflops": 0.08438321847578102,
+      "time_ms": 0.870875,
+      "gflops": 0.08230802353954356,
+      "samples_ns": [
+        849458,
+        910458,
+        870875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "ple.value_proj",
+      "impl": "torch",
+      "detail": "2048x2048",
+      "calls": 1,
+      "flops": 293601280,
+      "bytes_model": 8675328,
+      "best_gflops": 163.6459444018672,
+      "time_ms": 1.797459,
+      "gflops": 163.3424072537955,
+      "samples_ns": [
+        1794125,
+        1797459,
+        1798666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.AV",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 10,
+      "flops": 100352000,
+      "bytes_model": 6126400,
+      "best_gflops": 8.219847501318549,
+      "time_ms": 12.249417,
+      "gflops": 8.192389890882154,
+      "samples_ns": [
+        12249417,
+        12208499,
+        12258582
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.QK",
+      "impl": "torch",
+      "detail": "torch.bfloat16",
+      "calls": 10,
+      "flops": 100352000,
+      "bytes_model": 6126400,
+      "best_gflops": 38.11319335859983,
+      "time_ms": 2.644918,
+      "gflops": 37.941440906674615,
+      "samples_ns": [
+        2632999,
+        2644918,
+        2672041
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.index_qk_proj",
+      "impl": "torch",
+      "detail": "2048x640",
+      "calls": 10,
+      "flops": 917504000,
+      "bytes_model": 28096000,
+      "best_gflops": 158.25741322788176,
+      "time_ms": 5.79929,
+      "gflops": 158.20971187852305,
+      "samples_ns": [
+        5799290,
+        5797542,
+        5838124
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.k_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 47540,
+      "bytes_model": 48640,
+      "best_gflops": 0.442912377137001,
+      "time_ms": 0.112251,
+      "gflops": 0.42351515799413814,
+      "samples_ns": [
+        115583,
+        107335,
+        112251
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.q_layernorm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 720880,
+      "bytes_model": 719360,
+      "best_gflops": 2.761981754859177,
+      "time_ms": 0.336417,
+      "gflops": 2.142816801766855,
+      "samples_ns": [
+        336875,
+        261001,
+        336417
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 20,
+      "flops": 286080,
+      "bytes_model": 875520,
+      "best_gflops": 1.1255503228167085,
+      "time_ms": 0.264501,
+      "gflops": 1.0815838125375707,
+      "samples_ns": [
+        271752,
+        254169,
+        264501
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.indexer.scores",
+      "impl": "torch",
+      "detail": "torch.float32",
+      "calls": 10,
+      "flops": 3225600,
+      "bytes_model": 813280,
+      "best_gflops": 13.699200285400005,
+      "time_ms": 0.238959,
+      "gflops": 13.498549960453467,
+      "samples_ns": [
+        235459,
+        238999,
+        238959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.k_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 720760,
+      "bytes_model": 721920,
+      "best_gflops": 2.695689574567555,
+      "time_ms": 0.338249,
+      "gflops": 2.130856262694051,
+      "samples_ns": [
+        392958,
+        267375,
+        338249
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.k_proj",
+      "impl": "torch",
+      "detail": "2048x512",
+      "calls": 10,
+      "flops": 734003200,
+      "bytes_model": 22763520,
+      "best_gflops": 156.49690664104733,
+      "time_ms": 4.693292,
+      "gflops": 156.39410460717124,
+      "samples_ns": [
+        4693292,
+        4690209,
+        4737291
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.o_proj",
+      "impl": "torch",
+      "detail": "4096x2048",
+      "calls": 10,
+      "flops": 5872025600,
+      "bytes_model": 172072960,
+      "best_gflops": 162.70450054424862,
+      "time_ms": 36.145873,
+      "gflops": 162.45355590111214,
+      "samples_ns": [
+        36090124,
+        36176251,
+        36145873
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.q_norm",
+      "impl": "torch",
+      "detail": "RMS",
+      "calls": 10,
+      "flops": 5748160,
+      "bytes_model": 5739520,
+      "best_gflops": 4.712406121366494,
+      "time_ms": 1.405293,
+      "gflops": 4.090364073541959,
+      "samples_ns": [
+        1417747,
+        1219793,
+        1405293
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.q_proj",
+      "impl": "torch",
+      "detail": "2048x8192",
+      "calls": 10,
+      "flops": 11744051200,
+      "bytes_model": 342712320,
+      "best_gflops": 163.82638513147003,
+      "time_ms": 71.72054,
+      "gflops": 163.74738952049162,
+      "samples_ns": [
+        71685957,
+        71720540,
+        71873042
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.rope",
+      "impl": "torch",
+      "detail": "rotary",
+      "calls": 10,
+      "flops": 1209600,
+      "bytes_model": 6540800,
+      "best_gflops": 0.9858190709046455,
+      "time_ms": 1.326957,
+      "gflops": 0.911559304483868,
+      "samples_ns": [
+        1326957,
+        1227000,
+        1466334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "self_attn.v_proj",
+      "impl": "torch",
+      "detail": "2048x512",
+      "calls": 10,
+      "flops": 734003200,
+      "bytes_model": 22763520,
+      "best_gflops": 157.08862542059546,
+      "time_ms": 4.682124,
+      "gflops": 156.76714243364765,
+      "samples_ns": [
+        4690207,
+        4672542,
+        4682124
+      ]
+    }
+  ],
+  "operators_s": [
+    [
+      1.581173709128052,
+      1.535382249392569
+    ],
+    [
+      1.5720932921394706,
+      1.5414245836436749
+    ],
+    [
+      1.595114666968584,
+      1.65785808628425
+    ]
+  ],
+  "aten": [
+    {
+      "phase": "decode",
+      "operator": "aten.__and__.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 180,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.338002,
+      "gflops": null,
+      "samples_ns": [
+        407158,
+        338002,
+        291037
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.__or__.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.289497,
+      "gflops": null,
+      "samples_ns": [
+        372580,
+        289497,
+        255418
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten._unique2.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.102708,
+      "gflops": null,
+      "samples_ns": [
+        113876,
+        102708,
+        98706
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.abs.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.044876,
+      "gflops": null,
+      "samples_ns": [
+        50040,
+        44876,
+        41378
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2580,
+      "flops": 11628960,
+      "bytes_model": 69580260,
+      "best_gflops": 2.6116003153065144,
+      "time_ms": 4.541749,
+      "gflops": 2.56045853700854,
+      "samples_ns": [
+        4859120,
+        4541749,
+        4452810
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 5520,
+      "flops": 10488810,
+      "bytes_model": 83939280,
+      "best_gflops": 0.9049065649145263,
+      "time_ms": 11.684708,
+      "gflops": 0.8976527269658771,
+      "samples_ns": [
+        12732359,
+        11591042,
+        11684708
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.313661,
+      "gflops": null,
+      "samples_ns": [
+        364243,
+        313661,
+        293294
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 555,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.651129,
+      "gflops": null,
+      "samples_ns": [
+        699144,
+        639641,
+        651129
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.add_.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 450,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.055954,
+      "gflops": null,
+      "samples_ns": [
+        1212283,
+        1055954,
+        1028963
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.alias.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 450,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.422589,
+      "gflops": null,
+      "samples_ns": [
+        508336,
+        422589,
+        394839
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.arange.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 795,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.935242,
+      "gflops": null,
+      "samples_ns": [
+        2259906,
+        1935242,
+        1770783
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.arange.start",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.045917,
+      "gflops": null,
+      "samples_ns": [
+        52293,
+        45917,
+        44874
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.argmax.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.242375,
+      "gflops": null,
+      "samples_ns": [
+        2316585,
+        2242375,
+        2100417
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.atleast_2d.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.188208,
+      "gflops": null,
+      "samples_ns": [
+        218120,
+        188208,
+        177116
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.bitwise_not.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.257293,
+      "gflops": null,
+      "samples_ns": [
+        313003,
+        257293,
+        220707
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.bitwise_xor.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 45,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.055206,
+      "gflops": null,
+      "samples_ns": [
+        59000,
+        55206,
+        51459
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2115,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 21.082092,
+      "gflops": null,
+      "samples_ns": [
+        22391649,
+        21082092,
+        20635113
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.063876,
+      "gflops": null,
+      "samples_ns": [
+        74583,
+        63876,
+        62460
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 225,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.598665,
+      "gflops": null,
+      "samples_ns": [
+        648544,
+        598665,
+        562378
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.chunk.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 750,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.603248,
+      "gflops": null,
+      "samples_ns": [
+        2974109,
+        2603248,
+        2448262
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.clamp_min.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.024793,
+      "gflops": null,
+      "samples_ns": [
+        28835,
+        24793,
+        22877
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.clamp_min.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 330,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.514959,
+      "gflops": null,
+      "samples_ns": [
+        626672,
+        514959,
+        477181
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.clone.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.02225,
+      "gflops": null,
+      "samples_ns": [
+        31499,
+        22250,
+        20876
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 465,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 14.915953,
+      "gflops": null,
+      "samples_ns": [
+        15419671,
+        14915953,
+        14644505
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 510,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.356629,
+      "gflops": null,
+      "samples_ns": [
+        381792,
+        356629,
+        343848
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.010583,
+      "gflops": null,
+      "samples_ns": [
+        11167,
+        10583,
+        10043
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.cos.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 15,
+      "flops": 1440,
+      "bytes_model": 11520,
+      "best_gflops": 0.03995338771433328,
+      "time_ms": 0.038125,
+      "gflops": 0.03777049180327869,
+      "samples_ns": [
+        41875,
+        38125,
+        36042
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.cummax.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 180,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.395742,
+      "gflops": null,
+      "samples_ns": [
+        505167,
+        395742,
+        347124
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.detach_.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 14,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.013249,
+      "gflops": null,
+      "samples_ns": [
+        13709,
+        13249,
+        12791
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.diff.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.676818,
+      "gflops": null,
+      "samples_ns": [
+        764302,
+        676818,
+        627785
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.div.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2430,
+      "flops": 315900,
+      "bytes_model": 1263600,
+      "best_gflops": 0.050090381505089904,
+      "time_ms": 6.531059,
+      "gflops": 0.04836887861524448,
+      "samples_ns": [
+        7426679,
+        6531059,
+        6306600
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.div.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 600,
+      "flops": 923270,
+      "bytes_model": 7386160,
+      "best_gflops": 0.7905554960933319,
+      "time_ms": 1.188871,
+      "gflops": 0.776593928189013,
+      "samples_ns": [
+        1308885,
+        1188871,
+        1167875
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.div_.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 600,
+      "flops": 4800,
+      "bytes_model": 40800,
+      "best_gflops": 0.0066347094826585285,
+      "time_ms": 0.744455,
+      "gflops": 0.006447669771846519,
+      "samples_ns": [
+        723468,
+        744455,
+        805601
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.dropout.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.220962,
+      "gflops": null,
+      "samples_ns": [
+        242379,
+        220962,
+        205369
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.embedding.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.09379,
+      "gflops": null,
+      "samples_ns": [
+        98123,
+        93790,
+        77001
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.empty.memory_format",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 5730,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 13.631713,
+      "gflops": null,
+      "samples_ns": [
+        14838135,
+        13631713,
+        12978527
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.empty.memory_format",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.032916,
+      "gflops": null,
+      "samples_ns": [
+        34625,
+        32916,
+        32208
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.empty_like.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 450,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.711996,
+      "gflops": null,
+      "samples_ns": [
+        836261,
+        711996,
+        657912
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.eq.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 570,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.027015,
+      "gflops": null,
+      "samples_ns": [
+        1158448,
+        1027015,
+        963451
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.exp.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 450,
+      "flops": 14400,
+      "bytes_model": 115200,
+      "best_gflops": 0.025293021409488747,
+      "time_ms": 0.601446,
+      "gflops": 0.023942299059267168,
+      "samples_ns": [
+        715960,
+        601446,
+        569327
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.expand.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 600,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.96592,
+      "gflops": null,
+      "samples_ns": [
+        1059492,
+        965920,
+        902751
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.expand.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 75,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.104168,
+      "gflops": null,
+      "samples_ns": [
+        115329,
+        104168,
+        98249
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.expand_as.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.139121,
+      "gflops": null,
+      "samples_ns": [
+        161326,
+        139121,
+        125295
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1245,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.327484,
+      "gflops": null,
+      "samples_ns": [
+        1438727,
+        1327484,
+        1300370
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 1260,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.076464,
+      "gflops": null,
+      "samples_ns": [
+        1132986,
+        1076464,
+        1024040
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 555,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.424136,
+      "gflops": null,
+      "samples_ns": [
+        453669,
+        424136,
+        406626
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.floor_divide.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 765,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.182194,
+      "gflops": null,
+      "samples_ns": [
+        1307584,
+        1182194,
+        1144958
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.full.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.438501,
+      "gflops": null,
+      "samples_ns": [
+        513876,
+        438501,
+        394507
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.gather.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.071873,
+      "gflops": null,
+      "samples_ns": [
+        75335,
+        71873,
+        69129
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.ge.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 210,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.546215,
+      "gflops": null,
+      "samples_ns": [
+        631881,
+        546215,
+        510246
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.ge.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.390321,
+      "gflops": null,
+      "samples_ns": [
+        445790,
+        390321,
+        352994
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.gt.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.524667,
+      "gflops": null,
+      "samples_ns": [
+        627286,
+        524667,
+        482038
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.index.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.787214,
+      "gflops": null,
+      "samples_ns": [
+        1019791,
+        787214,
+        672831
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.index.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.420538,
+      "gflops": null,
+      "samples_ns": [
+        448378,
+        420538,
+        392379
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.index_put_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.573008,
+      "gflops": null,
+      "samples_ns": [
+        704828,
+        573008,
+        503499
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.index_put_.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.402994,
+      "gflops": null,
+      "samples_ns": [
+        413210,
+        402994,
+        379788
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.index_select.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.427626,
+      "gflops": null,
+      "samples_ns": [
+        440748,
+        427626,
+        413708
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.item.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.028416,
+      "gflops": null,
+      "samples_ns": [
+        32084,
+        28416,
+        26376
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.lift_fresh.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 14,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.01521,
+      "gflops": null,
+      "samples_ns": [
+        15667,
+        15210,
+        15166
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.linear.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 5145,
+      "flops": 54856089600,
+      "bytes_model": 54918665520,
+      "best_gflops": 128.7063845327031,
+      "time_ms": 432.424559,
+      "gflops": 126.85701692534998,
+      "samples_ns": [
+        447664767,
+        432424559,
+        426211099
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.lt.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.42558,
+      "gflops": null,
+      "samples_ns": [
+        472738,
+        425580,
+        403082
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.lt.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.271419,
+      "gflops": null,
+      "samples_ns": [
+        329578,
+        271419,
+        229372
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.49504,
+      "gflops": null,
+      "samples_ns": [
+        614418,
+        495040,
+        454460
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.246498,
+      "gflops": null,
+      "samples_ns": [
+        280160,
+        246498,
+        230098
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 450,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.58996,
+      "gflops": null,
+      "samples_ns": [
+        654333,
+        589960,
+        584750
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.matmul.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 300,
+      "flops": 105676800,
+      "bytes_model": 108547200,
+      "best_gflops": 3.3505461971021018,
+      "time_ms": 31.544627,
+      "gflops": 3.350072898310067,
+      "samples_ns": [
+        33404423,
+        31540171,
+        31544627
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.matmul.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 150,
+      "flops": 1710080,
+      "bytes_model": 1188960,
+      "best_gflops": 1.4874089330819062,
+      "time_ms": 1.331718,
+      "gflops": 1.2841157061780346,
+      "samples_ns": [
+        1618670,
+        1331718,
+        1149704
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mean.dim",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1215,
+      "flops": 9953280,
+      "bytes_model": 24883200,
+      "best_gflops": 1.2626805244271,
+      "time_ms": 8.198826,
+      "gflops": 1.2139884417598323,
+      "samples_ns": [
+        9083972,
+        8198826,
+        7882659
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mean.dim",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 2460,
+      "flops": 13029120,
+      "bytes_model": 52284840,
+      "best_gflops": 1.3177771855415008,
+      "time_ms": 10.166295,
+      "gflops": 1.2815996388064679,
+      "samples_ns": [
+        11533191,
+        10166295,
+        9887195
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 8010,
+      "flops": 36860700,
+      "bytes_model": 159713040,
+      "best_gflops": 2.4782540030336855,
+      "time_ms": 15.291428,
+      "gflops": 2.4105466147438945,
+      "samples_ns": [
+        16461983,
+        15291428,
+        14873657
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 7380,
+      "flops": 44846880,
+      "bytes_model": 472734300,
+      "best_gflops": 3.924238808775471,
+      "time_ms": 12.40099,
+      "gflops": 3.6163951426458696,
+      "samples_ns": [
+        13747362,
+        12400990,
+        11428173
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 525,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.710546,
+      "gflops": null,
+      "samples_ns": [
+        764989,
+        710546,
+        705452
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.mul_.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 30720,
+      "bytes_model": 122910,
+      "best_gflops": 0.9791235059760957,
+      "time_ms": 0.03279,
+      "gflops": 0.9368709972552608,
+      "samples_ns": [
+        36416,
+        32790,
+        31375
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.neg.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 600,
+      "flops": 110400,
+      "bytes_model": 441600,
+      "best_gflops": 0.14362544980524702,
+      "time_ms": 0.771956,
+      "gflops": 0.1430133323660934,
+      "samples_ns": [
+        884666,
+        768666,
+        771956
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.new_full.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 60,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.135625,
+      "gflops": null,
+      "samples_ns": [
+        143879,
+        135625,
+        129084
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.nonzero.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.325337,
+      "gflops": null,
+      "samples_ns": [
+        346039,
+        325337,
+        306381
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.pad.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 190,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.681547,
+      "gflops": null,
+      "samples_ns": [
+        797292,
+        681547,
+        640000
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.pad.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.448086,
+      "gflops": null,
+      "samples_ns": [
+        514413,
+        448086,
+        425208
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.pow.Tensor_Scalar",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 2310,
+      "flops": 12952320,
+      "bytes_model": 103618560,
+      "best_gflops": 3.049575090164139,
+      "time_ms": 4.348971,
+      "gflops": 2.9782493376019294,
+      "samples_ns": [
+        4816320,
+        4348971,
+        4247254
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.relu.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.261328,
+      "gflops": null,
+      "samples_ns": [
+        311296,
+        261328,
+        248950
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.remainder.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.05646,
+      "gflops": null,
+      "samples_ns": [
+        57749,
+        55124,
+        56460
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.repeat.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.198292,
+      "gflops": null,
+      "samples_ns": [
+        223998,
+        198292,
+        178709
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.reshape.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 7980,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 14.787122,
+      "gflops": null,
+      "samples_ns": [
+        16089875,
+        14787122,
+        13686593
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.reshape.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 1710,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.27744,
+      "gflops": null,
+      "samples_ns": [
+        2482797,
+        2277440,
+        2181543
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.reshape_as.default",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.177794,
+      "gflops": null,
+      "samples_ns": [
+        222878,
+        177794,
+        162125
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.resolve_conj.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.012124,
+      "gflops": null,
+      "samples_ns": [
+        13708,
+        11875,
+        12124
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.resolve_neg.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.013042,
+      "gflops": null,
+      "samples_ns": [
+        13252,
+        13042,
+        12751
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.rsqrt.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 3210,
+      "flops": 37290,
+      "bytes_model": 298320,
+      "best_gflops": 0.012641672158624,
+      "time_ms": 3.02553,
+      "gflops": 0.01232511328593668,
+      "samples_ns": [
+        3371171,
+        3025530,
+        2949768
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.scatter_.value",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.711792,
+      "gflops": null,
+      "samples_ns": [
+        840289,
+        711792,
+        659503
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.scatter_add_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 38400,
+      "bytes_model": 1612800,
+      "best_gflops": 0.062030430449187546,
+      "time_ms": 0.69063,
+      "gflops": 0.05560140741062508,
+      "samples_ns": [
+        832631,
+        690630,
+        619051
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.searchsorted.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.747751,
+      "gflops": null,
+      "samples_ns": [
+        3164039,
+        2747751,
+        2572794
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2130,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.031782,
+      "gflops": null,
+      "samples_ns": [
+        2245455,
+        2031782,
+        1941247
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 3690,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.441732,
+      "gflops": null,
+      "samples_ns": [
+        2613873,
+        2441732,
+        2398669
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 375,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.341328,
+      "gflops": null,
+      "samples_ns": [
+        407049,
+        341328,
+        305712
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sigmoid.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 3630,
+      "flops": 42350160,
+      "bytes_model": 42350160,
+      "best_gflops": 3.086064362452846,
+      "time_ms": 13.997518,
+      "gflops": 3.025547814976912,
+      "samples_ns": [
+        14689820,
+        13997518,
+        13723032
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sigmoid.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 450,
+      "flops": 7372800,
+      "bytes_model": 14745600,
+      "best_gflops": 4.432679225363333,
+      "time_ms": 1.708078,
+      "gflops": 4.316430514297356,
+      "samples_ns": [
+        1806465,
+        1708078,
+        1663283
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sign.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.030002,
+      "gflops": null,
+      "samples_ns": [
+        32000,
+        30002,
+        28293
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.silu.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2880,
+      "flops": 34425600,
+      "bytes_model": 27540480,
+      "best_gflops": 3.136556883166864,
+      "time_ms": 11.00076,
+      "gflops": 3.1293837880291906,
+      "samples_ns": [
+        11078070,
+        10975602,
+        11000760
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sin.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 15,
+      "flops": 1440,
+      "bytes_model": 11520,
+      "best_gflops": 0.047666335650446874,
+      "time_ms": 0.031334,
+      "gflops": 0.04595646901129763,
+      "samples_ns": [
+        34830,
+        31334,
+        30210
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 3510,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.302077,
+      "gflops": null,
+      "samples_ns": [
+        3539987,
+        3302077,
+        3208942
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.145381,
+      "gflops": null,
+      "samples_ns": [
+        161423,
+        145381,
+        138875
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.100999,
+      "gflops": null,
+      "samples_ns": [
+        109045,
+        100999,
+        98504
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1335,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.157668,
+      "gflops": null,
+      "samples_ns": [
+        1224672,
+        1157668,
+        1118451
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.softmax.int",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 750,
+      "flops": 1024200,
+      "bytes_model": 1540800,
+      "best_gflops": 0.22849651878570676,
+      "time_ms": 4.688262,
+      "gflops": 0.218460487063223,
+      "samples_ns": [
+        5169299,
+        4688262,
+        4482344
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.softplus.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 450,
+      "flops": 43200,
+      "bytes_model": 115200,
+      "best_gflops": 0.06252170892671066,
+      "time_ms": 0.797963,
+      "gflops": 0.05413784849673481,
+      "samples_ns": [
+        974483,
+        797963,
+        690960
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.split_with_sizes.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 750,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.864836,
+      "gflops": null,
+      "samples_ns": [
+        1880091,
+        1792462,
+        1864836
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sqrt.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 60,
+      "bytes_model": 240,
+      "best_gflops": 0.0019566280776129137,
+      "time_ms": 0.031916,
+      "gflops": 0.0018799348289259305,
+      "samples_ns": [
+        35169,
+        31916,
+        30665
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.squeeze.dim",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.295998,
+      "gflops": null,
+      "samples_ns": [
+        343214,
+        295998,
+        271513
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.squeeze.dim",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.118913,
+      "gflops": null,
+      "samples_ns": [
+        131825,
+        118913,
+        115663
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sub.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.544963,
+      "gflops": null,
+      "samples_ns": [
+        633788,
+        544963,
+        517126
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sub.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 900,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.13182,
+      "gflops": null,
+      "samples_ns": [
+        1223873,
+        1131820,
+        1045436
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sum.dim_IntList",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 615,
+      "flops": 8724420,
+      "bytes_model": 22364280,
+      "best_gflops": 2.702867150437181,
+      "time_ms": 3.366152,
+      "gflops": 2.591808094227474,
+      "samples_ns": [
+        3726249,
+        3366152,
+        3227839
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.sum.dim_IntList",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 2115,
+      "flops": 13265850,
+      "bytes_model": 83671000,
+      "best_gflops": 0.908347047821596,
+      "time_ms": 15.073524,
+      "gflops": 0.8800762184078521,
+      "samples_ns": [
+        17005942,
+        15073524,
+        14604385
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.device",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.019708,
+      "gflops": null,
+      "samples_ns": [
+        21165,
+        19708,
+        19416
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 8490,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 22.409293,
+      "gflops": null,
+      "samples_ns": [
+        23814838,
+        22409293,
+        22256005
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "float16",
+      "calls": 1200,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.347257,
+      "gflops": null,
+      "samples_ns": [
+        2549866,
+        2347257,
+        2254838
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 8265,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 29.610062,
+      "gflops": null,
+      "samples_ns": [
+        32072955,
+        29610062,
+        28891281
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 600,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.86854,
+      "gflops": null,
+      "samples_ns": [
+        948122,
+        859787,
+        868540
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 165,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.305255,
+      "gflops": null,
+      "samples_ns": [
+        342828,
+        305255,
+        288919
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype_layout",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.026045,
+      "gflops": null,
+      "samples_ns": [
+        28792,
+        26045,
+        24417
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.to.dtype_layout",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.040956,
+      "gflops": null,
+      "samples_ns": [
+        43123,
+        40956,
+        37165
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.topk.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 750,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.700244,
+      "gflops": null,
+      "samples_ns": [
+        3887999,
+        3700244,
+        3637624
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.transpose.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1830,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.202881,
+      "gflops": null,
+      "samples_ns": [
+        2318187,
+        2202261,
+        2202881
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.type_as.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1860,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 4.109927,
+      "gflops": null,
+      "samples_ns": [
+        4442062,
+        4109927,
+        4040041
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unflatten.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 2610,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.528112,
+      "gflops": null,
+      "samples_ns": [
+        3890546,
+        3528112,
+        3334406
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unfold.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 465,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.587364,
+      "gflops": null,
+      "samples_ns": [
+        655528,
+        587364,
+        548406
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 4365,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.807346,
+      "gflops": null,
+      "samples_ns": [
+        4159668,
+        3807346,
+        3668327
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 300,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.206082,
+      "gflops": null,
+      "samples_ns": [
+        222495,
+        206082,
+        198838
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 600,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.590261,
+      "gflops": null,
+      "samples_ns": [
+        640627,
+        590261,
+        568744
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 735,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.517072,
+      "gflops": null,
+      "samples_ns": [
+        554578,
+        517072,
+        506624
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 7395,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 10.269202,
+      "gflops": null,
+      "samples_ns": [
+        10793939,
+        10269202,
+        9998957
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 75,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.089958,
+      "gflops": null,
+      "samples_ns": [
+        97372,
+        89958,
+        84005
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.215789,
+      "gflops": null,
+      "samples_ns": [
+        224545,
+        215789,
+        208034
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.view.dtype",
+      "impl": "ATen",
+      "detail": "float8_e4m3fn",
+      "calls": 15,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.01158,
+      "gflops": null,
+      "samples_ns": [
+        12667,
+        11580,
+        11250
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.view.dtype",
+      "impl": "ATen",
+      "detail": "uint16",
+      "calls": 1200,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.087083,
+      "gflops": null,
+      "samples_ns": [
+        1192280,
+        1087083,
+        1038780
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.349837,
+      "gflops": null,
+      "samples_ns": [
+        399117,
+        349837,
+        339291
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.429037,
+      "gflops": null,
+      "samples_ns": [
+        503045,
+        429037,
+        391459
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 180,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.563957,
+      "gflops": null,
+      "samples_ns": [
+        718372,
+        563957,
+        506955
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.where.self",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.045875,
+      "gflops": null,
+      "samples_ns": [
+        47498,
+        44869,
+        45875
+      ]
+    },
+    {
+      "phase": "decode",
+      "operator": "aten.zeros.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 150,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.528544,
+      "gflops": null,
+      "samples_ns": [
+        632791,
+        528544,
+        489168
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.__and__.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 132,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.426793,
+      "gflops": null,
+      "samples_ns": [
+        426793,
+        432215,
+        355076
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.__or__.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.027209,
+      "gflops": null,
+      "samples_ns": [
+        27209,
+        27332,
+        26164
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten._unique2.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.018042,
+      "gflops": null,
+      "samples_ns": [
+        18042,
+        22417,
+        17542
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.abs.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.005042,
+      "gflops": null,
+      "samples_ns": [
+        5375,
+        5042,
+        2875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 172,
+      "flops": 27072800,
+      "bytes_model": 162069300,
+      "best_gflops": 8.121426619385073,
+      "time_ms": 3.51662,
+      "gflops": 7.698528700854798,
+      "samples_ns": [
+        3516792,
+        3516620,
+        3333503
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 368,
+      "flops": 816158,
+      "bytes_model": 6531184,
+      "best_gflops": 0.699911155933343,
+      "time_ms": 1.408564,
+      "gflops": 0.5794255710070682,
+      "samples_ns": [
+        1408564,
+        1477753,
+        1166088
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.177625,
+      "gflops": null,
+      "samples_ns": [
+        177625,
+        180334,
+        158666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.add.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 27,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.055248,
+      "gflops": null,
+      "samples_ns": [
+        55248,
+        56499,
+        43667
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.add_.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.101749,
+      "gflops": null,
+      "samples_ns": [
+        101749,
+        106084,
+        75460
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.alias.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.055919,
+      "gflops": null,
+      "samples_ns": [
+        55919,
+        59749,
+        44123
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.any.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.426791,
+      "gflops": null,
+      "samples_ns": [
+        426791,
+        466956,
+        338831
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.arange.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 73,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.359796,
+      "gflops": null,
+      "samples_ns": [
+        359796,
+        381244,
+        273920
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.arange.start",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.003625,
+      "gflops": null,
+      "samples_ns": [
+        4042,
+        3625,
+        3125
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.argmax.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.171833,
+      "gflops": null,
+      "samples_ns": [
+        174084,
+        120625,
+        171833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.atleast_2d.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.01496,
+      "gflops": null,
+      "samples_ns": [
+        14957,
+        15876,
+        14960
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.bincount.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.301126,
+      "gflops": null,
+      "samples_ns": [
+        301126,
+        310000,
+        240546
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.bitwise_not.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.024083,
+      "gflops": null,
+      "samples_ns": [
+        24083,
+        24252,
+        22835
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.bitwise_xor.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 3,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.004001,
+      "gflops": null,
+      "samples_ns": [
+        4001,
+        4333,
+        3458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 110,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.721243,
+      "gflops": null,
+      "samples_ns": [
+        725712,
+        721243,
+        668581
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 2,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.006959,
+      "gflops": null,
+      "samples_ns": [
+        9666,
+        6959,
+        4584
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cat.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 14,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.236122,
+      "gflops": null,
+      "samples_ns": [
+        236122,
+        301209,
+        203291
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.chunk.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 130,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.79942,
+      "gflops": null,
+      "samples_ns": [
+        799420,
+        875247,
+        617242
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.clamp_min.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.003083,
+      "gflops": null,
+      "samples_ns": [
+        3083,
+        3292,
+        1791
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.clamp_min.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 22,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.049586,
+      "gflops": null,
+      "samples_ns": [
+        49586,
+        50206,
+        42289
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.contiguous.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.178499,
+      "gflops": null,
+      "samples_ns": [
+        193166,
+        178499,
+        155793
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.contiguous.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.031584,
+      "gflops": null,
+      "samples_ns": [
+        31584,
+        35125,
+        28084
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.contiguous.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 90,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.533577,
+      "gflops": null,
+      "samples_ns": [
+        3537457,
+        3533577,
+        3417334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.contiguous.default",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 80,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.248292,
+      "gflops": null,
+      "samples_ns": [
+        248292,
+        262046,
+        179751
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.266957,
+      "gflops": null,
+      "samples_ns": [
+        266957,
+        284041,
+        239295
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 34,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.775711,
+      "gflops": null,
+      "samples_ns": [
+        775711,
+        789711,
+        727914
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.copy_.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.001125,
+      "gflops": null,
+      "samples_ns": [
+        1125,
+        1667,
+        959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cos.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 1,
+      "flops": 3360,
+      "bytes_model": 26880,
+      "best_gflops": 0.20623618954087897,
+      "time_ms": 0.017125,
+      "gflops": 0.19620437956204378,
+      "samples_ns": [
+        23583,
+        17125,
+        16292
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cummax.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 12,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.041627,
+      "gflops": null,
+      "samples_ns": [
+        41627,
+        44459,
+        36165
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.cumsum.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.130623,
+      "gflops": null,
+      "samples_ns": [
+        130623,
+        133926,
+        112208
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.detach_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.014708,
+      "gflops": null,
+      "samples_ns": [
+        14708,
+        14709,
+        14042
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.detach_.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.012458,
+      "gflops": null,
+      "samples_ns": [
+        14704,
+        12458,
+        10545
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.diff.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.055876,
+      "gflops": null,
+      "samples_ns": [
+        55876,
+        56415,
+        49749
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.div.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 162,
+      "flops": 737100,
+      "bytes_model": 2948400,
+      "best_gflops": 1.019987379887526,
+      "time_ms": 0.850499,
+      "gflops": 0.8666676856762913,
+      "samples_ns": [
+        850499,
+        869083,
+        722656
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.div.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 40,
+      "flops": 2153550,
+      "bytes_model": 17228400,
+      "best_gflops": 4.228857675291752,
+      "time_ms": 0.562083,
+      "gflops": 3.8313736583387152,
+      "samples_ns": [
+        568120,
+        562083,
+        509251
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.div_.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 40,
+      "flops": 11200,
+      "bytes_model": 95200,
+      "best_gflops": 0.2105065313410394,
+      "time_ms": 0.066877,
+      "gflops": 0.1674716270167621,
+      "samples_ns": [
+        67455,
+        66877,
+        53205
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.dropout.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.017915,
+      "gflops": null,
+      "samples_ns": [
+        23083,
+        16334,
+        17915
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.embedding.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.027875,
+      "gflops": null,
+      "samples_ns": [
+        36542,
+        27875,
+        21583
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.empty.memory_format",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.103074,
+      "gflops": null,
+      "samples_ns": [
+        1103074,
+        1130414,
+        874537
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.empty.memory_format",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.00325,
+      "gflops": null,
+      "samples_ns": [
+        3250,
+        3625,
+        2667
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.empty_like.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.069,
+      "gflops": null,
+      "samples_ns": [
+        69000,
+        72208,
+        57295
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.eq.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 148,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.231536,
+      "gflops": null,
+      "samples_ns": [
+        231536,
+        253038,
+        208122
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.exp.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 33600,
+      "bytes_model": 268800,
+      "best_gflops": 0.3648842361322271,
+      "time_ms": 0.106375,
+      "gflops": 0.31586368977673324,
+      "samples_ns": [
+        106375,
+        108747,
+        92084
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.expand.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.078,
+      "gflops": null,
+      "samples_ns": [
+        78000,
+        82625,
+        68542
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.expand.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 5,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.008917,
+      "gflops": null,
+      "samples_ns": [
+        9958,
+        8917,
+        6791
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.expand_as.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.011417,
+      "gflops": null,
+      "samples_ns": [
+        11417,
+        11501,
+        10750
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 83,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.169418,
+      "gflops": null,
+      "samples_ns": [
+        169418,
+        176542,
+        141748
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 84,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.129376,
+      "gflops": null,
+      "samples_ns": [
+        129376,
+        135285,
+        119457
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.04396,
+      "gflops": null,
+      "samples_ns": [
+        43960,
+        45496,
+        33795
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.flatten.using_ints",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 147,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.103953,
+      "gflops": null,
+      "samples_ns": [
+        103953,
+        118465,
+        94832
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.floor_divide.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 281,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.666699,
+      "gflops": null,
+      "samples_ns": [
+        666699,
+        686531,
+        559077
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.full.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.042958,
+      "gflops": null,
+      "samples_ns": [
+        42958,
+        45999,
+        39750
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.gather.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 2,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.006334,
+      "gflops": null,
+      "samples_ns": [
+        6334,
+        6375,
+        4458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.ge.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 134,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.599453,
+      "gflops": null,
+      "samples_ns": [
+        599453,
+        620710,
+        508041
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.ge.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.04125,
+      "gflops": null,
+      "samples_ns": [
+        41250,
+        46334,
+        33502
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.gt.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.045292,
+      "gflops": null,
+      "samples_ns": [
+        45292,
+        47458,
+        41874
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.062707,
+      "gflops": null,
+      "samples_ns": [
+        62707,
+        68042,
+        52126
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.480873,
+      "gflops": null,
+      "samples_ns": [
+        480873,
+        505250,
+        420171
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 326,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.667623,
+      "gflops": null,
+      "samples_ns": [
+        1667623,
+        1804673,
+        1317701
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index_copy_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 4.828373,
+      "gflops": null,
+      "samples_ns": [
+        4829340,
+        4828373,
+        4579667
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index_put_.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 126,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.206963,
+      "gflops": null,
+      "samples_ns": [
+        206963,
+        249333,
+        196334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index_select.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.32816,
+      "gflops": null,
+      "samples_ns": [
+        2412048,
+        2328160,
+        2165543
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.index_select.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 126,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.214081,
+      "gflops": null,
+      "samples_ns": [
+        209123,
+        243052,
+        214081
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.is_nonzero.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.194253,
+      "gflops": null,
+      "samples_ns": [
+        194253,
+        210917,
+        159032
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.item.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.001583,
+      "gflops": null,
+      "samples_ns": [
+        1583,
+        1750,
+        1500
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.lift_fresh.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.015587,
+      "gflops": null,
+      "samples_ns": [
+        16043,
+        15587,
+        15542
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.lift_fresh.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.013829,
+      "gflops": null,
+      "samples_ns": [
+        17668,
+        13829,
+        12210
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.linear.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 645,
+      "flops": 127473254400,
+      "bytes_model": 4880024944,
+      "best_gflops": 160.7463915988784,
+      "time_ms": 804.400042,
+      "gflops": 158.4699748188228,
+      "samples_ns": [
+        805233327,
+        804400042,
+        793008497
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.lt.Scalar",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.251876,
+      "gflops": null,
+      "samples_ns": [
+        251876,
+        258039,
+        247500
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.lt.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 130,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.269374,
+      "gflops": null,
+      "samples_ns": [
+        269374,
+        292378,
+        231364
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.068582,
+      "gflops": null,
+      "samples_ns": [
+        68582,
+        73540,
+        63001
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.024833,
+      "gflops": null,
+      "samples_ns": [
+        26044,
+        24833,
+        22666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.masked_fill.Scalar",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.067789,
+      "gflops": null,
+      "samples_ns": [
+        67789,
+        72541,
+        55376
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.matmul.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 20,
+      "flops": 200704000,
+      "bytes_model": 12252800,
+      "best_gflops": 13.421161841541968,
+      "time_ms": 15.545293,
+      "gflops": 12.910917793572628,
+      "samples_ns": [
+        15603502,
+        15545293,
+        14954294
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.matmul.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 10,
+      "flops": 3225600,
+      "bytes_model": 813280,
+      "best_gflops": 13.66293353213263,
+      "time_ms": 0.258167,
+      "gflops": 12.49423822564464,
+      "samples_ns": [
+        258167,
+        276501,
+        236084
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mean.dim",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 81,
+      "flops": 23224320,
+      "bytes_model": 58060800,
+      "best_gflops": 2.426285765387333,
+      "time_ms": 9.662544,
+      "gflops": 2.403540930835606,
+      "samples_ns": [
+        9746494,
+        9662544,
+        9571964
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mean.dim",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 164,
+      "flops": 30234880,
+      "bytes_model": 121198200,
+      "best_gflops": 9.942158668735232,
+      "time_ms": 3.632419,
+      "gflops": 8.323621256248247,
+      "samples_ns": [
+        3632419,
+        3771960,
+        3041078
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 614,
+      "flops": 85930220,
+      "bytes_model": 372023760,
+      "best_gflops": 8.763870142887535,
+      "time_ms": 10.140177,
+      "gflops": 8.474232747613774,
+      "samples_ns": [
+        10140177,
+        10156965,
+        9805054
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 492,
+      "flops": 104576160,
+      "bytes_model": 869598492,
+      "best_gflops": 7.393298024054764,
+      "time_ms": 14.474454,
+      "gflops": 7.224877705231576,
+      "samples_ns": [
+        14806791,
+        14144724,
+        14474454
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mul.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 155,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.300666,
+      "gflops": null,
+      "samples_ns": [
+        300666,
+        305958,
+        265994
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.mul_.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 71680,
+      "bytes_model": 286722,
+      "best_gflops": 4.355328715518289,
+      "time_ms": 0.020958,
+      "gflops": 3.420173680694723,
+      "samples_ns": [
+        20958,
+        22334,
+        16458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.neg.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 40,
+      "flops": 249280,
+      "bytes_model": 997120,
+      "best_gflops": 2.590971926287015,
+      "time_ms": 0.108915,
+      "gflops": 2.288757287793233,
+      "samples_ns": [
+        108915,
+        110421,
+        96211
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.new_empty.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.150625,
+      "gflops": null,
+      "samples_ns": [
+        155334,
+        150625,
+        110581
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.new_full.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 5,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.013874,
+      "gflops": null,
+      "samples_ns": [
+        13874,
+        17541,
+        11333
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.new_zeros.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.045168,
+      "gflops": null,
+      "samples_ns": [
+        45168,
+        49334,
+        42167
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.nonzero.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 126,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.184621,
+      "gflops": null,
+      "samples_ns": [
+        184621,
+        215166,
+        177630
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.pad.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.769919,
+      "gflops": null,
+      "samples_ns": [
+        2769919,
+        2800207,
+        2625251
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.pad.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.222209,
+      "gflops": null,
+      "samples_ns": [
+        251167,
+        222209,
+        194082
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.pow.Tensor_Scalar",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 154,
+      "flops": 30188800,
+      "bytes_model": 241510400,
+      "best_gflops": 9.057882741512136,
+      "time_ms": 3.375165,
+      "gflops": 8.94439234822594,
+      "samples_ns": [
+        3498086,
+        3332876,
+        3375165
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.relu.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.022707,
+      "gflops": null,
+      "samples_ns": [
+        22707,
+        23500,
+        20664
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.remainder.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 2,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.004416,
+      "gflops": null,
+      "samples_ns": [
+        4416,
+        5501,
+        4209
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.repeat.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.035125,
+      "gflops": null,
+      "samples_ns": [
+        35125,
+        34750,
+        39834
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.reshape.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 230,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.961036,
+      "gflops": null,
+      "samples_ns": [
+        961036,
+        1026589,
+        840164
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.reshape.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 114,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.27316,
+      "gflops": null,
+      "samples_ns": [
+        273419,
+        273160,
+        220670
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.reshape.default",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.262913,
+      "gflops": null,
+      "samples_ns": [
+        262913,
+        283082,
+        221170
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.reshape_as.default",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.0135,
+      "gflops": null,
+      "samples_ns": [
+        14958,
+        13500,
+        12959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.resolve_conj.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.000875,
+      "gflops": null,
+      "samples_ns": [
+        875,
+        917,
+        791
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.resolve_neg.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.000959,
+      "gflops": null,
+      "samples_ns": [
+        666,
+        1084,
+        959
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.rsqrt.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 214,
+      "flops": 86750,
+      "bytes_model": 694000,
+      "best_gflops": 0.29286654738192497,
+      "time_ms": 0.367953,
+      "gflops": 0.23576380679054118,
+      "samples_ns": [
+        367953,
+        384713,
+        296210
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.scatter_.value",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.50875,
+      "gflops": null,
+      "samples_ns": [
+        508166,
+        516374,
+        508750
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.scatter_add_.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 89600,
+      "bytes_model": 1305600,
+      "best_gflops": 0.5922283251703648,
+      "time_ms": 0.161293,
+      "gflops": 0.5555107785210766,
+      "samples_ns": [
+        165333,
+        161293,
+        151293
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.searchsorted.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.925666,
+      "gflops": null,
+      "samples_ns": [
+        928832,
+        925666,
+        910709
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 142,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.214627,
+      "gflops": null,
+      "samples_ns": [
+        214627,
+        222416,
+        176922
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 6336,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 4.37333,
+      "gflops": null,
+      "samples_ns": [
+        4373330,
+        4405458,
+        4156362
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.select.int",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 25,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.030208,
+      "gflops": null,
+      "samples_ns": [
+        30208,
+        31290,
+        27415
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sigmoid.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 242,
+      "flops": 98817040,
+      "bytes_model": 98817040,
+      "best_gflops": 12.42005840442842,
+      "time_ms": 8.001504,
+      "gflops": 12.349808236051622,
+      "samples_ns": [
+        8007829,
+        8001504,
+        7956246
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sigmoid.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 17203200,
+      "bytes_model": 34406400,
+      "best_gflops": 12.845763030797215,
+      "time_ms": 1.350252,
+      "gflops": 12.740732840980794,
+      "samples_ns": [
+        1459085,
+        1350252,
+        1339212
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sign.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.002208,
+      "gflops": null,
+      "samples_ns": [
+        2458,
+        2208,
+        1833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.silu.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 272,
+      "flops": 80326400,
+      "bytes_model": 64261120,
+      "best_gflops": 9.616856508226654,
+      "time_ms": 8.387626,
+      "gflops": 9.576774167088518,
+      "samples_ns": [
+        8352667,
+        8387626,
+        8435580
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sin.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 1,
+      "flops": 3360,
+      "bytes_model": 26880,
+      "best_gflops": 0.25846153846153846,
+      "time_ms": 0.018041,
+      "gflops": 0.18624244775788482,
+      "samples_ns": [
+        18916,
+        18041,
+        13000
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 234,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.299498,
+      "gflops": null,
+      "samples_ns": [
+        299498,
+        315591,
+        258836
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.017167,
+      "gflops": null,
+      "samples_ns": [
+        17958,
+        17167,
+        14791
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 8,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.007334,
+      "gflops": null,
+      "samples_ns": [
+        7334,
+        7791,
+        6833
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 120,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.182377,
+      "gflops": null,
+      "samples_ns": [
+        182377,
+        193455,
+        145958
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.slice.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 79,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.080577,
+      "gflops": null,
+      "samples_ns": [
+        80577,
+        82501,
+        71795
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.softmax.int",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 50,
+      "flops": 2210600,
+      "bytes_model": 3326400,
+      "best_gflops": 1.9260342218276327,
+      "time_ms": 1.155501,
+      "gflops": 1.9131095516144079,
+      "samples_ns": [
+        1155501,
+        1147747,
+        1192584
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.softplus.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 100800,
+      "bytes_model": 268800,
+      "best_gflops": 0.6866765671621456,
+      "time_ms": 0.164041,
+      "gflops": 0.6144805262099109,
+      "samples_ns": [
+        164041,
+        165374,
+        146794
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sort.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.361662,
+      "gflops": null,
+      "samples_ns": [
+        361662,
+        366248,
+        320586
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.split_with_sizes.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 50,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.156667,
+      "gflops": null,
+      "samples_ns": [
+        156667,
+        168920,
+        128332
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sqrt.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 140,
+      "bytes_model": 560,
+      "best_gflops": 0.06110868616324749,
+      "time_ms": 0.002584,
+      "gflops": 0.05417956656346749,
+      "samples_ns": [
+        4083,
+        2584,
+        2291
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.squeeze.dim",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.023167,
+      "gflops": null,
+      "samples_ns": [
+        23167,
+        24833,
+        22461
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.squeeze.dim",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.008667,
+      "gflops": null,
+      "samples_ns": [
+        8667,
+        8707,
+        7916
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sub.Tensor",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.180875,
+      "gflops": null,
+      "samples_ns": [
+        192959,
+        180875,
+        169377
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sub.Tensor",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 490,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.905707,
+      "gflops": null,
+      "samples_ns": [
+        905707,
+        958749,
+        769336
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sum.dim_IntList",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 41,
+      "flops": 20356980,
+      "bytes_model": 52183320,
+      "best_gflops": 9.323104486470791,
+      "time_ms": 2.298085,
+      "gflops": 8.858236314148519,
+      "samples_ns": [
+        2298085,
+        2339627,
+        2183498
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.sum.dim_IntList",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 141,
+      "flops": 30951410,
+      "bytes_model": 195217400,
+      "best_gflops": 3.2042863633959002,
+      "time_ms": 9.98233,
+      "gflops": 3.10061979517808,
+      "samples_ns": [
+        10042955,
+        9982330,
+        9659377
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.device",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.001625,
+      "gflops": null,
+      "samples_ns": [
+        5917,
+        1625,
+        1292
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 424,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 12.060381,
+      "gflops": null,
+      "samples_ns": [
+        12060381,
+        12540429,
+        11702972
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "float16",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 5.141008,
+      "gflops": null,
+      "samples_ns": [
+        5141008,
+        5221413,
+        4851953
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 551,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 18.041038,
+      "gflops": null,
+      "samples_ns": [
+        18065247,
+        18041038,
+        17858793
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.073626,
+      "gflops": null,
+      "samples_ns": [
+        73626,
+        78668,
+        61872
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 91,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.312289,
+      "gflops": null,
+      "samples_ns": [
+        312289,
+        323162,
+        304086
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype_layout",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.003833,
+      "gflops": null,
+      "samples_ns": [
+        3917,
+        3833,
+        3000
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.to.dtype_layout",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.122459,
+      "gflops": null,
+      "samples_ns": [
+        122459,
+        128708,
+        94749
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.topk.default",
+      "impl": "ATen",
+      "detail": "other",
+      "calls": 50,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 2.644331,
+      "gflops": null,
+      "samples_ns": [
+        2644331,
+        2671119,
+        2467416
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.transpose.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 122,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.208411,
+      "gflops": null,
+      "samples_ns": [
+        208411,
+        228338,
+        176458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.type_as.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 124,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 3.03001,
+      "gflops": null,
+      "samples_ns": [
+        3092833,
+        3030010,
+        2898749
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unflatten.int",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 174,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.407087,
+      "gflops": null,
+      "samples_ns": [
+        407087,
+        436833,
+        318999
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unfold.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.066168,
+      "gflops": null,
+      "samples_ns": [
+        66168,
+        68542,
+        56207
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 291,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.349982,
+      "gflops": null,
+      "samples_ns": [
+        349982,
+        360252,
+        287580
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 20,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.017167,
+      "gflops": null,
+      "samples_ns": [
+        17167,
+        18500,
+        16664
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 40,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.051253,
+      "gflops": null,
+      "samples_ns": [
+        51253,
+        55624,
+        39999
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.unsqueeze.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 39,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.032298,
+      "gflops": null,
+      "samples_ns": [
+        32420,
+        32298,
+        27666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 181,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.432538,
+      "gflops": null,
+      "samples_ns": [
+        432538,
+        462204,
+        368458
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 5,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.007875,
+      "gflops": null,
+      "samples_ns": [
+        8582,
+        7875,
+        5749
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.view.default",
+      "impl": "ATen",
+      "detail": "uint8",
+      "calls": 6,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.006166,
+      "gflops": null,
+      "samples_ns": [
+        6166,
+        7166,
+        5666
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.view.dtype",
+      "impl": "ATen",
+      "detail": "float8_e4m3fn",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.001041,
+      "gflops": null,
+      "samples_ns": [
+        1000,
+        2041,
+        1041
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.view.dtype",
+      "impl": "ATen",
+      "detail": "uint16",
+      "calls": 240,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.342539,
+      "gflops": null,
+      "samples_ns": [
+        342539,
+        368087,
+        301633
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.035416,
+      "gflops": null,
+      "samples_ns": [
+        35416,
+        39667,
+        29917
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "int32",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.253043,
+      "gflops": null,
+      "samples_ns": [
+        253043,
+        258959,
+        241752
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.where.ScalarOther",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 12,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.061124,
+      "gflops": null,
+      "samples_ns": [
+        61124,
+        62750,
+        50502
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.where.self",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 2,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.00325,
+      "gflops": null,
+      "samples_ns": [
+        3250,
+        4208,
+        2875
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.zeros.default",
+      "impl": "ATen",
+      "detail": "bfloat16",
+      "calls": 31,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.273831,
+      "gflops": null,
+      "samples_ns": [
+        273831,
+        316292,
+        207123
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.zeros.default",
+      "impl": "ATen",
+      "detail": "bool",
+      "calls": 10,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.049833,
+      "gflops": null,
+      "samples_ns": [
+        49833,
+        58918,
+        45750
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.zeros.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.159292,
+      "gflops": null,
+      "samples_ns": [
+        1159292,
+        849294,
+        1302334
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.zeros.default",
+      "impl": "ATen",
+      "detail": "int64",
+      "calls": 1,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 0.004625,
+      "gflops": null,
+      "samples_ns": [
+        4625,
+        6000,
+        3459
+      ]
+    },
+    {
+      "phase": "prefill",
+      "operator": "aten.zeros_like.default",
+      "impl": "ATen",
+      "detail": "float32",
+      "calls": 30,
+      "flops": 0,
+      "bytes_model": 0,
+      "best_gflops": null,
+      "time_ms": 1.12225,
+      "gflops": null,
+      "samples_ns": [
+        1116122,
+        1122250,
+        1350289
+      ]
+    }
+  ],
+  "aten_s": [
+    [
+      1.6906177499331534,
+      2.196768708527088
+    ],
+    [
+      1.6858036248013377,
+      2.0817788750864565
+    ],
+    [
+      1.6515522501431406,
+      2.02196833351627
+    ]
+  ]
+}

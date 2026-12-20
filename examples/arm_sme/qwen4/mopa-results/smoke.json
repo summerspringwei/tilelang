@@ -1,0 +1,69 @@
+[
+  {
+    "prompt": "What is the capital of France? Answer in one word.",
+    "text": "Paris",
+    "ids": [
+      57590,
+      248046
+    ],
+    "prefill": 0.7344581251963973,
+    "decode": 10.624343931872003
+  },
+  {
+    "prompt": "What is 12 times 7? Answer with just the number.",
+    "text": "84",
+    "ids": [
+      23,
+      19,
+      248046
+    ],
+    "prefill": 0.5865366668440402,
+    "decode": 10.762353563878033
+  },
+  {
+    "prompt": "Translate hello into Spanish. Answer in one word.",
+    "text": "Hola",
+    "ids": [
+      65717,
+      248046
+    ],
+    "prefill": 0.5212023328058422,
+    "decode": 10.895664473770864
+  },
+  {
+    "prompt": "What is the reason that metal expands when heated? Write one short sentence.",
+    "text": "When heated, metal atoms gain kinetic energy and vibrate more vigorously, increasing the average spacing between them and causing the metal to expand.",
+    "ids": [
+      4350,
+      30673,
+      11,
+      9041,
+      31137,
+      8457,
+      67943,
+      4649,
+      321,
+      343,
+      41670,
+      777,
+      74124,
+      11,
+      7459,
+      279,
+      5289,
+      25113,
+      1881,
+      1070,
+      321,
+      13969,
+      279,
+      9041,
+      310,
+      8952,
+      13,
+      248046
+    ],
+    "prefill": 0.594944542273879,
+    "decode": 10.916974474124812
+  }
+]
