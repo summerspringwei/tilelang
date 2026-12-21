@@ -1,0 +1,562 @@
+{
+  "additional_panel_bytes": 17917706240,
+  "pack_capture_compile_s": 47.32036462519318,
+  "torch_version": "2.16.0",
+  "threads": 4,
+  "repeats": 7,
+  "commands": 1229,
+  "changed_stages": {
+    "linear_attn.layer.in_proj_qkvz": 30,
+    "linear_attn.layer.out_proj": 30,
+    "mlp.experts.grouped": 40,
+    "head": 1
+  },
+  "workers": 2,
+  "region_types": {
+    "sme-mega-wide": 17,
+    "sme-mega-q4": 18
+  },
+  "counting": {
+    "input_ids": [
+      248045,
+      8678,
+      198,
+      24342,
+      286,
+      4879,
+      369,
+      716,
+      310,
+      974,
+      13,
+      248046,
+      198,
+      248045,
+      846,
+      198,
+      2427,
+      494,
+      799,
+      310,
+      16570,
+      303,
+      17955,
+      11,
+      18101,
+      539,
+      73982,
+      13,
+      248046,
+      198,
+      248045,
+      74455,
+      198,
+      248068,
+      248069
+    ],
+    "teacher": [
+      16,
+      11,
+      220,
+      17,
+      11,
+      220,
+      18,
+      11,
+      220,
+      19,
+      11,
+      220,
+      20,
+      11,
+      220,
+      21
+    ],
+    "baseline_ids": [
+      16,
+      11,
+      220,
+      17,
+      11,
+      220,
+      18,
+      11,
+      220,
+      19,
+      11,
+      220,
+      20,
+      11,
+      220,
+      21
+    ],
+    "q4_ids": [
+      16,
+      11,
+      220,
+      17,
+      11,
+      220,
+      18,
+      11,
+      220,
+      19,
+      11,
+      220,
+      20,
+      11,
+      220,
+      21
+    ],
+    "cached_steps": 15,
+    "matching_top1": 15,
+    "cosine_mean": 0.9812270402908325,
+    "cosine_min": 0.9654321074485779,
+    "mean_kl_nats": 5.646143563353689e-06,
+    "identical_prefill_logits": true,
+    "variants": {
+      "sme-mega-wide": {
+        "decode_s": [
+          0.5058475383557379,
+          0.5071060000918806,
+          0.5060258726589382,
+          0.507446251809597,
+          0.5048618740402162,
+          0.5062894173897803,
+          0.5199015005491674
+        ],
+        "profile_ms": [
+          {
+            "other": 12.342821866666666,
+            "linear_projections": 7.262984066666666,
+            "routed_experts": 10.402765333333333,
+            "vocabulary": 3.6813222
+          },
+          {
+            "other": 12.392043466666667,
+            "linear_projections": 7.3149992,
+            "routed_experts": 10.4731372,
+            "vocabulary": 3.7096109333333334
+          },
+          {
+            "other": 12.3541202,
+            "linear_projections": 7.275373133333333,
+            "routed_experts": 10.404470133333334,
+            "vocabulary": 3.6759750666666666
+          },
+          {
+            "other": 12.341061666666667,
+            "linear_projections": 7.244845066666667,
+            "routed_experts": 10.404299933333334,
+            "vocabulary": 3.668769533333333
+          },
+          {
+            "other": 12.4453078,
+            "linear_projections": 7.3337444666666665,
+            "routed_experts": 10.486953133333333,
+            "vocabulary": 3.7462751333333335
+          },
+          {
+            "other": 12.402759666666666,
+            "linear_projections": 7.297014266666666,
+            "routed_experts": 10.4529036,
+            "vocabulary": 3.7230584666666666
+          },
+          {
+            "other": 12.359740933333333,
+            "linear_projections": 7.2605326,
+            "routed_experts": 10.418207666666667,
+            "vocabulary": 3.6835664666666665
+          }
+        ],
+        "median_ms": {
+          "other": 12.359740933333333,
+          "linear_projections": 7.275373133333333,
+          "routed_experts": 10.418207666666667,
+          "vocabulary": 3.6835664666666665
+        },
+        "tokens_s": 29.627322801518986
+      },
+      "sme-mega-q4": {
+        "decode_s": [
+          0.3134509171359241,
+          0.31282829120755196,
+          0.3129826239310205,
+          0.3127995836548507,
+          0.3121698317117989,
+          0.31336275208741426,
+          0.3127204589545727
+        ],
+        "profile_ms": [
+          {
+            "other": 12.306378,
+            "linear_projections": 3.335578066666667,
+            "routed_experts": 3.478780866666667,
+            "vocabulary": 1.7143082
+          },
+          {
+            "other": 12.303243466666666,
+            "linear_projections": 3.335178066666667,
+            "routed_experts": 3.478372466666667,
+            "vocabulary": 1.7005944
+          },
+          {
+            "other": 12.6808826,
+            "linear_projections": 3.4025894666666665,
+            "routed_experts": 3.5498172,
+            "vocabulary": 1.7360414666666666
+          },
+          {
+            "other": 12.324172266666666,
+            "linear_projections": 3.3434376,
+            "routed_experts": 3.4891576,
+            "vocabulary": 1.7038805333333333
+          },
+          {
+            "other": 12.291455333333333,
+            "linear_projections": 3.334607533333333,
+            "routed_experts": 3.4776861333333335,
+            "vocabulary": 1.7030028666666666
+          },
+          {
+            "other": 12.3267998,
+            "linear_projections": 3.345324,
+            "routed_experts": 3.4827052,
+            "vocabulary": 1.7024916
+          },
+          {
+            "other": 12.328181466666667,
+            "linear_projections": 3.337378,
+            "routed_experts": 3.4820390666666667,
+            "vocabulary": 1.7039915333333333
+          }
+        ],
+        "median_ms": {
+          "other": 12.324172266666666,
+          "linear_projections": 3.337378,
+          "routed_experts": 3.4820390666666667,
+          "vocabulary": 1.7038805333333333
+        },
+        "tokens_s": 47.949627388553424
+      }
+    },
+    "speedups": {
+      "other": 1.0028860897021756,
+      "linear_projections": 2.1799667683233164,
+      "routed_experts": 2.991984715622375,
+      "vocabulary": 2.161868977668544
+    }
+  },
+  "explanation": {
+    "prompt": "Describe why a hot metal rod expands in two sentences.",
+    "input_ids": [
+      248045,
+      8678,
+      198,
+      24342,
+      286,
+      4879,
+      369,
+      716,
+      310,
+      974,
+      13,
+      248046,
+      198,
+      248045,
+      846,
+      198,
+      72240,
+      3069,
+      264,
+      3882,
+      9041,
+      19964,
+      50110,
+      303,
+      1330,
+      22157,
+      13,
+      248046,
+      198,
+      248045,
+      74455,
+      198,
+      248068,
+      248069
+    ],
+    "teacher": [
+      4350,
+      264,
+      9041,
+      19964,
+      369,
+      30673,
+      11,
+      279,
+      3568,
+      27462,
+      4649,
+      12339,
+      279,
+      67943,
+      4649,
+      314,
+      1141,
+      31137,
+      11,
+      13969,
+      1070,
+      310,
+      343,
+      41670,
+      777,
+      74124,
+      321,
+      4336,
+      2272,
+      836,
+      18146,
+      440,
+      6826,
+      42644,
+      13,
+      1061,
+      6946,
+      23735,
+      46219,
+      13057,
+      12339,
+      279,
+      5289,
+      25113,
+      1881,
+      31137,
+      303,
+      279
+    ],
+    "baseline_ids": [
+      4350,
+      264,
+      9041,
+      19964,
+      369,
+      30673,
+      11,
+      279,
+      3568,
+      27462,
+      4649,
+      12339,
+      279,
+      67943,
+      4649,
+      314,
+      1141,
+      31137,
+      11,
+      13969,
+      1070,
+      310,
+      343,
+      41670,
+      777,
+      74124,
+      321,
+      4336,
+      2272,
+      836,
+      18146,
+      440,
+      6826,
+      42644,
+      13,
+      1061,
+      6946,
+      23735,
+      46219,
+      13057,
+      12339,
+      279,
+      5289,
+      25113,
+      1881,
+      31137,
+      303,
+      279
+    ],
+    "q4_ids": [
+      4350,
+      264,
+      9041,
+      19964,
+      369,
+      30673,
+      11,
+      279,
+      3568,
+      27462,
+      4649,
+      12339,
+      279,
+      67943,
+      4649,
+      314,
+      1141,
+      31137,
+      11,
+      13969,
+      1070,
+      310,
+      343,
+      41670,
+      777,
+      74124,
+      321,
+      4336,
+      2272,
+      1754,
+      25521,
+      440,
+      6826,
+      42644,
+      13,
+      1061,
+      6946,
+      46219,
+      46219,
+      13057,
+      12339,
+      279,
+      5289,
+      5821,
+      1881,
+      31137,
+      303,
+      279
+    ],
+    "cached_steps": 47,
+    "matching_top1": 43,
+    "cosine_mean": 0.9803302884101868,
+    "cosine_min": 0.9662649631500244,
+    "mean_kl_nats": 0.15348784625530243,
+    "identical_prefill_logits": true,
+    "variants": {
+      "sme-mega-wide": {
+        "decode_s": [
+          1.638187208212912,
+          1.6059900796972215,
+          1.5989275434985757
+        ],
+        "profile_ms": [
+          {
+            "other": 12.69850159574468,
+            "linear_projections": 7.254474021276596,
+            "routed_experts": 10.40371925531915,
+            "vocabulary": 3.6725177021276596
+          },
+          {
+            "other": 12.695444191489361,
+            "linear_projections": 7.261992659574468,
+            "routed_experts": 10.415531808510638,
+            "vocabulary": 3.677509
+          },
+          {
+            "other": 12.76701414893617,
+            "linear_projections": 7.317620531914893,
+            "routed_experts": 10.469263404255319,
+            "vocabulary": 3.7226665106382977
+          }
+        ],
+        "median_ms": {
+          "other": 12.69850159574468,
+          "linear_projections": 7.261992659574468,
+          "routed_experts": 10.415531808510638,
+          "vocabulary": 3.677509
+        },
+        "tokens_s": 29.265436065994223
+      },
+      "sme-mega-q4": {
+        "decode_s": [
+          0.9969228757545352,
+          1.0254832096397877,
+          0.9945500427857041
+        ],
+        "profile_ms": [
+          {
+            "other": 12.839465744680851,
+            "linear_projections": 3.3876787021276598,
+            "routed_experts": 3.524064553191489,
+            "vocabulary": 1.7246321489361702
+          },
+          {
+            "other": 12.887078446808511,
+            "linear_projections": 3.370052170212766,
+            "routed_experts": 3.510847914893617,
+            "vocabulary": 1.7223642765957448
+          },
+          {
+            "other": 12.730744234042554,
+            "linear_projections": 3.3501860425531915,
+            "routed_experts": 3.4853168510638297,
+            "vocabulary": 1.7052668723404256
+          }
+        ],
+        "median_ms": {
+          "other": 12.839465744680851,
+          "linear_projections": 3.370052170212766,
+          "routed_experts": 3.510847914893617,
+          "vocabulary": 1.7223642765957448
+        },
+        "tokens_s": 47.14507124177222
+      }
+    },
+    "speedups": {
+      "other": 0.9890210269072474,
+      "linear_projections": 2.1548606053525834,
+      "routed_experts": 2.9666713172980725,
+      "vocabulary": 2.135151692340369
+    }
+  },
+  "greedy": [
+    {
+      "prompt": "What is the capital of France? Answer in one word.",
+      "sme-mega-wide": {
+        "text": "Paris",
+        "n_tokens": 2,
+        "decode_rate": 29.606018415152608
+      },
+      "sme-mega-q4": {
+        "text": "Paris",
+        "n_tokens": 2,
+        "decode_rate": 40.47524706344899
+      }
+    },
+    {
+      "prompt": "What is 12 times 7? Answer with just the number.",
+      "sme-mega-wide": {
+        "text": "84",
+        "n_tokens": 3,
+        "decode_rate": 29.60326073680878
+      },
+      "sme-mega-q4": {
+        "text": "84",
+        "n_tokens": 3,
+        "decode_rate": 41.989130041071746
+      }
+    },
+    {
+      "prompt": "Describe why a hot metal rod expands in two sentences.",
+      "sme-mega-wide": {
+        "text": "When a metal rod is heated, the added thermal energy increases the kinetic energy of its atoms, causing them to vibrate more vigorously and push against their neighbors with greater amplitude. This increased atomic vibration effectively increases the average spacing between atoms in the metal's crystal lattice, resulting in a macroscopic increase in the rod's length.",
+        "n_tokens": 66,
+        "decode_rate": 28.233496925930943
+      },
+      "sme-mega-q4": {
+        "text": "When a metal rod is heated, the added thermal energy increases the kinetic energy of its atoms, causing them to vibrate more vigorously and push against each other with greater amplitude. This increased vibration shifts the average equilibrium spacing between atoms slightly farther apart, and since this tiny increase occurs across billions of atomic bonds simultaneously, the rod expands noticeably in length.",
+        "n_tokens": 70,
+        "decode_rate": 44.915586725422855
+      }
+    }
+  ]
+}
