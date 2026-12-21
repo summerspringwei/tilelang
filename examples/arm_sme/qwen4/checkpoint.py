@@ -20,6 +20,9 @@ BACKENDS = (
     "sme-fused-expanded",
     "sme-native",
     "sme-native-expanded",
+    "sme-mega",
+    "sme-mega-expanded",
+    "sme-mega-wide",
     "torch",
     "transformers",
 )
@@ -99,7 +102,7 @@ class Weights:
 
 def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True, fast_decode=True):
     """Create a single-request CPU model. Backend 'torch' is the independent reference."""
-    native = backend.startswith("sme-native")
+    native = backend.startswith(("sme-native", "sme-mega"))
     fused = native or backend.startswith("sme-fused")
     if fused and not (dense and recurrent and fast_decode):
         raise ValueError("Fused execution requires the full set of TileLang operators")
@@ -183,7 +186,11 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
         from .fused.model import FusedText
 
         model = FusedText(model).eval()
-        if native:
+        if backend.startswith("sme-mega"):
+            from .mega.program import MegaProgram
+
+            model.program = MegaProgram(model, wide=backend.endswith("-wide"))
+        elif native:
             from .native.program import Program
 
             model.program = Program(model)

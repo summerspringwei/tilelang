@@ -227,7 +227,12 @@ def profile_replay(engine, inputs, report, path):
             for name, ns in zip(plan.labels, sample, strict=True):
                 totals[name] += ns
         runs.append(totals)
-    report["native_calls_per_step"] = len(plan.labels)
+    report["native_commands_per_step"] = len(plan.labels)
+    if hasattr(plan, "metrics"):
+        report["megakernel_entries_per_step"] = plan.metrics["workers"]
+        report["regions_per_step"] = plan.metrics["regions"]
+    else:
+        report["native_calls_per_step"] = len(plan.labels)
     report["decode"] = []
     for name, count in Counter(plan.labels).items():
         values = [r[name] / report["decode_steps"] for r in runs]
