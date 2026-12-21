@@ -2,6 +2,8 @@
 
 from functools import lru_cache
 
+from ..native.capture import current, launch
+
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
@@ -85,12 +87,22 @@ def ngrams(module, ids, state):
     if "history" not in state:
         state["history"] = torch.full((2,), module.eos_token_id, dtype=torch.int64)
     index = torch.empty(len(ids), 2 * heads, dtype=torch.int64)
-    hashes(heads, module.eos_token_id)(
-        ids, state["history"], module.layer_multipliers, module.ngram_heads_vocab_sizes, module.ngram_heads_offsets, index
+    launch(
+        "hashes",
+        hashes(heads, module.eos_token_id),
+        ids,
+        state["history"],
+        module.layer_multipliers,
+        module.ngram_heads_vocab_sizes,
+        module.ngram_heads_offsets,
+        index,
     )
     y = torch.empty(index.numel(), table.width, dtype=torch.bfloat16)
     # Only open the requested table shards. No pointer table crosses the ABI.
     f = lookup(table.rows, table.width)
+    if (plan := current.get()) is not None:
+        plan.lookup(f, index, table, y)
+        return y.view(len(ids), -1)
     for shard in sorted({i // table.rows for i in index.flatten().tolist()}):
         if not 0 <= shard < len(table.shards):
             raise IndexError("Invalid n-gram hash")
@@ -155,8 +167,10 @@ def ple(layer, x, ids, state, offset):
     query = normalize(x, layer.norm_query)
     value = project(layer.value_proj, features)
     y = torch.empty_like(x)
-    gate(group, h)(words(key).view(-1, group, h), words(query).view(-1, group, h), words(value), words(y).view(-1, group, h))
+    launch(
+        "gate", gate(group, h), words(key).view(-1, group, h), words(query).view(-1, group, h), words(value), words(y).view(-1, group, h)
+    )
     extra = conv(normalize(y, layer.norm_conv), layer.taps, state, offset, layer.conv1d.dilation[0])
     out = torch.empty_like(x)
-    lexical_residual(group * h)(words(x), words(y), words(extra), words(out))
+    launch("lexical_residual", lexical_residual(group * h), words(x), words(y), words(extra), words(out))
     return out

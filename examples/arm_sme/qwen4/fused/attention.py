@@ -2,6 +2,8 @@
 
 from functools import lru_cache
 
+from ..native.capture import current, launch
+
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
@@ -51,7 +53,7 @@ def rope(x, cs):
     half = cs.shape[-1]
     if half % 16 or half * 2 > d:
         raise ValueError("Invalid rotary width")
-    rotate(h, d, half)(words(x), words(cs))
+    launch("rotate", rotate(h, d, half), words(x), words(cs))
     return x
 
 
@@ -239,16 +241,24 @@ def indices(layer, x, cs, cache, offset):
 
 def full_attention(layer, x, cs, cache, offset):
     m, d = len(x), layer.head_dim
-    q, gate = project(layer.q_proj, x).view(m, -1, d * 2).chunk(2, -1)
+    plan = current.get()
+    pair = project(layer.q_proj, x).view(m, -1, d * 2)
+    q, gate = pair.chunk(2, -1) if plan is None else plan.split(pair)
     q = rope(normalize(q, layer.q_norm), cs)
     k = rope(normalize(project(layer.k_proj, x).view(m, -1, d), layer.k_norm), cs)
     v = project(layer.v_proj, x).view(m, -1, d)
-    k = append(cache, "k", k)
-    v = append(cache, "v", v)
-    ids, ratio = indices(layer.indexer, x, cs, cache, offset)
+    if plan is None:
+        k = append(cache, "k", k)
+        v = append(cache, "v", v)
+        ids, ratio = indices(layer.indexer, x, cs, cache, offset)
+    else:
+        # The engine checks the complete request against the selection budget.
+        k = plan.append(cache, "k", k)
+        v = plan.append(cache, "v", v)
+        ids, ratio = torch.empty(1, 1, dtype=torch.int32), 0
     n = ids.shape[-1] if ratio else len(k)
     workers = 4 if m >= 8 and q.shape[1] % 4 == 0 else 1
     scores = torch.empty(workers, (n + 15) // 16 * 16)
     y = torch.empty_like(q)
-    attention(q.shape[1], k.shape[1], d, workers, ratio)(q, k, words(v), words(gate), ids, scores, words(y), workers)
+    launch("attention", attention(q.shape[1], k.shape[1], d, workers, ratio), q, k, words(v), words(gate), ids, scores, words(y), workers)
     return project(layer.o_proj, y.view(m, -1))

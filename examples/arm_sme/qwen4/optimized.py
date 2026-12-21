@@ -4,6 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
+from .native.capture import launch
 from .layers import unpack_weight
 from .mopa import pack_experts, pack_panel, panel, routed_kernel, transpose_pairs
 
@@ -43,7 +44,7 @@ class PanelLinear(nn.Module):
             if self.linear is not None:
                 return self.linear(x)
             y = torch.empty((1, self.n), dtype=torch.bfloat16)
-            self.single(x.reshape(1, self.k).contiguous(), self.packed, y, self.decode_workers)
+            launch("dense", self.single, x.reshape(1, self.k).contiguous(), self.packed, y, self.decode_workers)
         else:
             a = prepare(x, self.k)
             y = torch.empty((a.shape[0] * 16, self.n), dtype=torch.bfloat16)
@@ -143,7 +144,7 @@ class PanelExperts(nn.Module):
             x = x.view(torch.uint16)
         y = torch.empty((blocks * (16 if prompt else 1), self.n), dtype=torch.float32 if self.compact else torch.bfloat16)
         kernel = self.prompt if prompt else self.single
-        kernel(x.contiguous(), self.weight, self.scales, ids, y, self.workers if prompt else self.decode_workers)
+        launch("expert", kernel, x.contiguous(), self.weight, self.scales, ids, y, self.workers if prompt else self.decode_workers)
         return y
 
 

@@ -2,6 +2,8 @@
 
 from dataclasses import dataclass, field
 from functools import lru_cache
+
+from ..native.capture import launch
 from types import SimpleNamespace
 
 import torch
@@ -126,11 +128,11 @@ class FusedText(torch.nn.Module):
         if offset + m > c.max_position_embeddings:
             raise ValueError("Request exceeds the model context limit")
         x = torch.empty(m, c.hc_count, c.hidden_size, dtype=torch.bfloat16)
-        embed(c.vocab_size, c.hc_count, c.hidden_size)(ids, words(self.embedding.weight), words(x))
+        launch("embed", embed(c.vocab_size, c.hc_count, c.hidden_size), ids, words(self.embedding.weight), words(x))
         x = x.flatten(1)
         half = self.frequencies.numel()
         cs = torch.empty(m, 2, half, dtype=torch.bfloat16)
-        angles(half)(self.frequencies, cs, offset)
+        launch("angles", angles(half), self.frequencies, cs, offset)
         for layer, state in zip(self.layers, cache.layers, strict=True):
             if layer.ple is not None:
                 x = ple(layer.ple, x, ids, cache.lexical.setdefault(layer.ple.layer_idx, {}), offset)

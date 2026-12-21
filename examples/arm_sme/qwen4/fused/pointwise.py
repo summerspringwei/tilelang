@@ -1,6 +1,8 @@
 """Fused normalization, activation, residual mixing and small projections."""
 
 from functools import lru_cache
+
+from ..native.capture import launch
 import torch
 import tilelang
 from tilelang.arm_sme import language as T
@@ -63,7 +65,7 @@ def swiglu(pair, back=None):
     indices = () if back is None else (back.flatten(),)
     allocate = torch.empty if back is None else torch.zeros
     out = allocate(m, n // 2, dtype=torch.float16 if compact else torch.bfloat16)
-    packed_swiglu(n // 2, compact, back is not None)(values, *indices, out.view(torch.uint16))
+    launch("packed_swiglu", packed_swiglu(n // 2, compact, back is not None), values, *indices, out.view(torch.uint16))
     return out
 
 
@@ -92,7 +94,7 @@ def normalize(x, layer):
     w = layer.weight
     n = layer.group_size or w.numel()
     out = torch.empty(x.shape, dtype=x.dtype)
-    rms(n, w.numel() // n, layer.eps)(words(x).view(-1, n), words(w).view(-1, n), words(out).view(-1, n))
+    launch("rms", rms(n, w.numel() // n, layer.eps), words(x).view(-1, n), words(w).view(-1, n), words(out).view(-1, n))
     return out
 
 
@@ -125,7 +127,7 @@ def project(layer, x):
     if k % 64 or getattr(layer, "bias", None) is not None:
         raise ValueError("Unsupported projection")
     y = torch.empty((x.shape[0], n), dtype=torch.bfloat16)
-    skinny(n, k)(words(x), words(layer.weight), y)
+    launch("skinny", skinny(n, k), words(x), words(layer.weight), y)
     return y
 
 
@@ -170,10 +172,10 @@ def mix(layer, x):
     a = normalize(x, layer.hc_norm)
     low = project(layer.input_mix_weight_down, a)
     act = torch.empty_like(low)
-    scaled_silu(low.shape[-1], g)(words(low), words(act))
+    launch("scaled_silu", scaled_silu(low.shape[-1], g), words(low), words(act))
     up = project(layer.input_mix_weight_up, act)
     out = torch.empty(len(x), h, dtype=torch.bfloat16)
-    mix_kernel(g, h)(words(a).view(-1, g, h), words(up).view(-1, g, h), words(out))
+    launch("mix_kernel", mix_kernel(g, h), words(a).view(-1, g, h), words(up).view(-1, g, h), words(out))
     inject = project(layer.block_inject_weight, a) if layer.block_inject_weight is not None else None
     return out, inject
 
@@ -204,5 +206,5 @@ def residual(groups, width):
 def inject(x, a, g):
     y = torch.empty_like(x)
     n, h = g.shape[-1], a.shape[-1]
-    residual(n, h)(words(x).view(-1, n, h), words(a), g, words(y).view(-1, n, h))
+    launch("residual", residual(n, h), words(x).view(-1, n, h), words(a), g, words(y).view(-1, n, h))
     return y

@@ -49,7 +49,7 @@ def measure(args, backend, scratch):
     record = {
         "backend": backend,
         "load_s": load_s,
-        "fast_decode": backend.startswith(("sme-mopa", "sme-fused")) and not args.baseline_decode,
+        "fast_decode": backend.startswith(("sme-mopa", "sme-fused", "sme-native")) and not args.baseline_decode,
         "prompt_tokens": inputs.shape[1],
         "decode_steps": args.tokens - 1,
         "threads": args.threads,
@@ -66,10 +66,14 @@ def measure(args, backend, scratch):
         "peak_rss_gib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024**3),
         "greedy_reference": engine.tokenizer.decode(teacher, skip_special_tokens=True),
     }
+    if backend.startswith("sme-native"):
+        record["native_replay"] = inputs.numel() + args.tokens - 1 <= engine.model.program.capacity
     print(json.dumps(record, indent=2), flush=True)
     (scratch / f"{backend}.json").write_text(json.dumps(record))
     if args.profiles and backend.startswith("sme"):
-        if backend.startswith("sme-fused"):
+        if backend.startswith("sme-native") and inputs.numel() + args.tokens - 1 <= engine.model.program.capacity:
+            from .native.profile import profile_replay
+        elif backend.startswith(("sme-fused", "sme-native")):
             from .fused.profile import profile_replay
         else:
             from .profile_ops import profile_replay
@@ -110,7 +114,7 @@ def main():
     args = parser.parse_args()
     if min(args.tokens - 1, args.threads, args.repeats) < 1 or len(set(args.backends)) != len(args.backends):
         parser.error("Use distinct backends, at least two tokens, positive thread and repeat counts")
-    if args.baseline_decode and (args.worker or "").startswith("sme-fused"):
+    if args.baseline_decode and (args.worker or "").startswith(("sme-fused", "sme-native")):
         parser.error("Select sme-mopa for the baseline decode schedule")
     if args.worker:
         measure(args, args.worker, args.scratch)

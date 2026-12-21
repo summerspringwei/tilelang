@@ -1,6 +1,8 @@
 """Fused causal convolution, normalized Q/K preparation and gated recurrence."""
 
 from functools import lru_cache
+
+from ..native.capture import launch
 import torch
 import tilelang
 from tilelang.arm_sme import language as T
@@ -50,7 +52,7 @@ def conv(x, w, state, offset, dilation=1):
     if state.get("conv") is None:
         state["conv"] = torch.zeros(3 * dilation, n, dtype=torch.uint16)
     y = torch.empty(x.shape, dtype=x.dtype)
-    convolution(n, dilation)(words(x), state["conv"], w, words(y), offset)
+    launch("convolution", convolution(n, dilation), words(x), state["conv"], w, words(y), offset)
     return y
 
 
@@ -136,15 +138,22 @@ def linear_attention(module, x, cache, offset):
     v = torch.empty(m * heads, d)
     decay = torch.empty(m * heads)
     beta = torch.empty_like(decay)
-    prepare_delta(heads, kh, d)(words(raw), ab, module.bias32, module.decay_weight, q, k, v, decay, beta, m)
+    launch("prepare_delta", prepare_delta(heads, kh, d), words(raw), ab, module.bias32, module.decay_weight, q, k, v, decay, beta, m)
     if "state" not in cache:
         cache["state"] = torch.zeros(heads, d, d)
     state = cache["state"]
     out = torch.empty_like(v)
     if m == 1:
-        module.kernel(q, k, v, decay, beta, state, out)
+        launch("gated_delta", module.kernel, q, k, v, decay, beta, state, out)
     else:
         module.sequence(q, k, v, decay, beta, state, out.view(m, heads, d), module.workers)
     y = torch.empty(m * heads, d, dtype=torch.bfloat16)
-    gated_norm(d, layer.norm.variance_epsilon, layer.norm.activation)(out, words(z).view(-1, d), words(layer.norm.weight), words(y))
+    launch(
+        "gated_norm",
+        gated_norm(d, layer.norm.variance_epsilon, layer.norm.activation),
+        out,
+        words(z).view(-1, d),
+        words(layer.norm.weight),
+        words(y),
+    )
     return project(layer.out_proj, y.view(m, heads * d))

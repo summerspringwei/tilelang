@@ -1,6 +1,8 @@
 """Top-k routing, expert scheduling and fused sparse/shared output."""
 
 from functools import lru_cache
+
+from ..native.capture import launch
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
@@ -156,17 +158,26 @@ def mlp(layer, x):
     inverse = torch.empty((m, top), dtype=torch.int32)
     weights = torch.empty((m, top), dtype=torch.bfloat16)
     count = torch.empty(1, dtype=torch.int32)
-    route(e, top, padded)(logits, weights, ids, select, inverse, count)
+    launch("route", route(e, top, padded), logits, weights, ids, select, inverse, count)
     blocks = int(count[0]) if padded else m * top
     rows = blocks * (16 if padded else 1)
     ids = ids[:blocks]
     a = torch.empty((rows, h), dtype=torch.float16 if compact else torch.bfloat16)
-    gather(h, compact)(words(x), select[:rows], a.view(torch.uint16))
+    launch("gather", gather(h, compact), words(x), select[:rows], a.view(torch.uint16))
     hidden = swiglu(experts.gate_up(a, ids, padded), inverse if padded else None)
     routed = experts.down(hidden, ids, padded)
     shared = layer.shared_expert
     values = project(shared.down_proj, swiglu(project(shared.gate_up, x)))
     activation = project(layer.shared_expert_gate, x)
     y = torch.empty_like(x)
-    reduce_experts(h, top, compact)(routed if compact else words(routed), inverse, weights, words(values), activation, words(y))
+    launch(
+        "reduce_experts",
+        reduce_experts(h, top, compact),
+        routed if compact else words(routed),
+        inverse,
+        weights,
+        words(values),
+        activation,
+        words(y),
+    )
     return y

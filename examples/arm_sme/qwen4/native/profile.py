@@ -62,15 +62,18 @@ def replay_trace(engine, inputs, token):
 
     def launch(kernel, *args, **kwargs):
         caller = sys._getframe(1)
+        label = caller.f_locals.get("label") if caller.f_code.co_name == "launch" else None
+        if label:
+            caller = caller.f_back
         expr = linecache.getline(caller.f_code.co_filename, caller.f_lineno).strip().split("(", 1)[0]
-        label = f"{Path(caller.f_code.co_filename).stem}.{expr}"
+        label = f"{Path(caller.f_code.co_filename).stem}.{label or expr}"
         # Disambiguate equal-size projections at different sites in a block.
         for arg in args[1:]:
             if isinstance(arg, torch.Tensor) and (name := weights.get(arg.data_ptr())) and name.endswith((".packed", ".weight")):
                 parts = name.split(".")
                 label = ".".join(parts[2:] if parts[0] == "layers" else parts)
                 break
-        record("jit", label, site(sys._getframe(1)), kernel, args, kwargs)
+        record("jit", label, site(caller), kernel, args, kwargs)
         return original(kernel, *args, **kwargs)
 
     class Trace(TorchFunctionMode):
@@ -144,6 +147,28 @@ def profile(engine, inputs, teacher, repeats=7, loops=100):
         estimated_ms_per_token=totals,
         rows=sorted(rows, key=lambda r: -r["us_per_token"]),
     )
+
+
+def profile_replay(engine, inputs, report, path):
+    """Sample native wall time including each kernel's parallel launch."""
+    plan = engine.model.program
+    runs = []
+    for _ in range(report["repeats"]):
+        with plan.timed() as samples:
+            result, _ = engine.run(inputs, len(report["teacher"]), teacher=report["teacher"])
+        if result.ids != report["predictions"] or len(samples) != report["decode_steps"]:
+            raise ValueError("Native replay diverged or fell back")
+        totals = Counter()
+        for sample in samples:
+            for name, ns in zip(plan.labels, sample, strict=True):
+                totals[name] += ns
+        runs.append(totals)
+    report["native_calls_per_step"] = len(plan.labels)
+    report["decode"] = []
+    for name, count in Counter(plan.labels).items():
+        values = [r[name] / report["decode_steps"] for r in runs]
+        report["decode"].append(dict(operator=name, calls_per_step=count, median_us=median(values) / 1000, ns_per_step=values))
+    path.write_text(json.dumps(report, indent=2) + "\n")
 
 
 def main():

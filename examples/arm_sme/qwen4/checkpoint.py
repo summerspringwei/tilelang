@@ -11,7 +11,18 @@ from transformers import AutoConfig, AutoTokenizer, Qwen4MoeForCausalLM
 
 from .layers import Projection, RoutedExperts, install_dense, unpack_weight
 
-BACKENDS = ("sme", "sme-expanded", "sme-mopa", "sme-mopa-expanded", "sme-fused", "sme-fused-expanded", "torch", "transformers")
+BACKENDS = (
+    "sme",
+    "sme-expanded",
+    "sme-mopa",
+    "sme-mopa-expanded",
+    "sme-fused",
+    "sme-fused-expanded",
+    "sme-native",
+    "sme-native-expanded",
+    "torch",
+    "transformers",
+)
 DEFAULT_MODEL = Path.home() / "Models" / "Qwen4-35B-A3B-FP8"
 PREFIX = "model.language_model."
 
@@ -88,7 +99,8 @@ class Weights:
 
 def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True, fast_decode=True):
     """Create a single-request CPU model. Backend 'torch' is the independent reference."""
-    fused = backend.startswith("sme-fused")
+    native = backend.startswith("sme-native")
+    fused = native or backend.startswith("sme-fused")
     if fused and not (dense and recurrent and fast_decode):
         raise ValueError("Fused execution requires the full set of TileLang operators")
     mopa = fused or backend.startswith("sme-mopa")
@@ -130,7 +142,7 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
                     expert = unpack_weight(*weights.experts(i, config, down))
                     setattr(block.mlp.experts, name, nn.Parameter(expert, requires_grad=False))
             elif mopa:
-                compact = backend in ("sme-mopa", "sme-fused")
+                compact = not backend.endswith("-expanded")
                 block.mlp.experts = GroupedMLP(
                     PanelExperts(*weights.experts(i, config, False), compact, fast_decode=fast_decode),
                     PanelExperts(*weights.experts(i, config, True), compact, fast_decode=fast_decode),
@@ -170,7 +182,11 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
     if fused:
         from .fused.model import FusedText
 
-        return FusedText(model).eval()
+        model = FusedText(model).eval()
+        if native:
+            from .native.program import Program
+
+            model.program = Program(model)
     return model.eval()
 
 

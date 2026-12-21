@@ -1,6 +1,7 @@
 """Local, batch-one Qwen4 generation with a fresh Transformers cache per request."""
 
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 import torch
@@ -45,6 +46,14 @@ class Engine:
             raise ValueError("Insufficient teacher tokens")
         if inputs.shape[1] + count > self.model.config.max_position_embeddings:
             raise ValueError("Request exceeds the model context limit")
+        program = getattr(self.model, "program", None)
+        # A request crossing the sparse attention budget needs all index keys,
+        # so it must use the eager cache starting with the very first step.
+        native = program is not None and count > 1 and inputs.shape[1] + count - 1 <= program.capacity
+        with program.request() if native else nullcontext() as plan:
+            return self._generate(inputs, count, teacher, collect, ignore_eos, emit, plan)
+
+    def _generate(self, inputs, count, teacher, collect, ignore_eos, emit, plan):
         # Fresh, unpadded requests only. Never bypass the compression cache if
         # any decode step in the request can exceed the indexer budget.
         short = inputs.shape[1] + count - 1 <= getattr(self.model, "tl_full_history_limit", 0)
@@ -57,10 +66,16 @@ class Engine:
         select = getattr(self.model, "select_token", None)
         for i in range(count):
             start = time.perf_counter()
-            outputs = self.model(input_ids=step_input, cache=cache, use_cache=True, logits_to_keep=1, **(decode_options if i else {}))
-            cache = outputs.cache
-            logits = outputs.logits[0, -1]
-            token = select(logits) if select is not None else int(logits.argmax())
+            if i and plan is not None:
+                token = plan.step(step_input)
+                logits = plan.logits
+            else:
+                outputs = self.model(input_ids=step_input, cache=cache, use_cache=True, logits_to_keep=1, **(decode_options if i else {}))
+                cache = outputs.cache
+                logits = outputs.logits[0, -1]
+                token = select(logits) if select is not None else int(logits.argmax())
+                if plan is not None:
+                    plan.reset(cache)
             elapsed = time.perf_counter() - start
             if i == 0:
                 prefill = elapsed
@@ -74,7 +89,8 @@ class Engine:
             if teacher is None and not ignore_eos and token in self.stop:
                 break
             if i + 1 < count:
-                step_input = torch.tensor([[token if teacher is None else teacher[i]]], dtype=torch.long)
+                next_id = token if teacher is None else teacher[i]
+                step_input = int(next_id) if plan is not None else torch.tensor([[next_id]], dtype=torch.long)
         answer = self.tokenizer.decode(predictions, skip_special_tokens=True)
         return Result(answer, predictions, inputs.shape[1], prefill, decode), scores
 
