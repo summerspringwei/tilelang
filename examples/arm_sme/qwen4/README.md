@@ -4,7 +4,9 @@ A CPU text inference example for one unpadded request at a time on an Apple M4 M
 
 The CLI and `Engine()` default to **`sme-mopa`** with parallel batch-one decode. See the [decode measurements and bandwidth analysis](DECODE.md), [current operator profile](decode-results/operators.html) and [MOPA prefill design](MOPA.md). Pass `--baseline-decode` or `Engine(fast_decode=False)` to rerun the original MOPA schedule.
 
-For low dispatch overhead use **`--backend sme-mega`**. For maximum measured decode throughput use **`--backend sme-mega-wide`**. Both fuse the cached step into one streaming kernel shared by two threads. The [megakernel report](MEGA.md) explains the schedule tradeoff and the limits on eligible requests.
+For faster approximate decode use **`--backend sme-mega-q4`**. It adds about 16.69 GiB of packed weights and changes numerical precision for three operator families. Generated tokens may change. See the [Q4 performance and accuracy report](QUANT.md).
+
+For low dispatch overhead use **`--backend sme-mega`**. For the fastest measured decode at the original precision use **`--backend sme-mega-wide`**. Both fuse the cached step into one streaming kernel shared by two threads. The [megakernel report](MEGA.md) explains the schedule tradeoff and the limits on eligible requests.
 
 To run the unfused native replay baseline use **`--backend sme-native`**. The [native replay report](NATIVE.md) covers preallocation, dispatch costs, expert kernel schedules and measurements on the M4 Max. It uses the [TileLang text decoder](fused/model.py) for prefill and replays the cached step in C++ when the request fits the indexer budget.
 
@@ -36,6 +38,7 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 | Option | Routed expert weights | Execution |
 | --- | --- | --- |
 | `--backend sme-mega` | Packed FP8 and original scales | One persistent two-lane megakernel for each eligible cached step |
+| `--backend sme-mega-q4` | FP8 prefill plus 4-bit cached-step panels | Wide schedule with 4-bit weights and 8-bit activations for routed experts, large linear attention projections and the LM head |
 | `--backend sme-mega-wide` | Packed FP8 and original scales | Same megakernel with more parallel BF16 projections |
 | `--backend sme-mega-expanded` | BF16 at load | Megakernel with the existing BF16 expert projections |
 | `--backend sme-native` | Packed FP8 and original scales | Persistent decode buffers, grouped expert MLP, vector top-k and one native host call per step |
