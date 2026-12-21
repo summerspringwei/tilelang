@@ -72,13 +72,16 @@ class Program:
             self.add("argmax", model.best, self.logits.view(torch.uint16), self.output)
         finally:
             current.reset(handle)
-        self.run = runner(tuple(self.types))
         self.table = (ctypes.c_uint64 * len(self.rows))(*self.rows)
-        self.bound = (self.table, len(self.labels))
+        self._bind()
         self.io = (capacity, self.input.data_ptr())
         self.selected = self.output.data_ptr()
         self.position = -1
         del self.rows, self.names
+
+    def _bind(self):
+        self.run = runner(tuple(self.types))
+        self.bound = (self.table, len(self.labels))
 
     def record(self, label, opcode, fn, args, position=0, length=0):
         if len(args) > 16 or max(position, length) > len(args):

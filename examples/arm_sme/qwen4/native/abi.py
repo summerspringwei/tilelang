@@ -41,10 +41,12 @@ def signature(kernel):
     return tuple(types)
 
 
-def compile_host(source):
+def compile_host(source, flags=()):
     with tempfile.TemporaryDirectory() as temp:
         path = Path(temp) / "host.dylib"
-        subprocess.run(["clang++", "-x", "c++", "-std=c++17", "-O3", "-shared", "-o", str(path), "-"], input=source, text=True, check=True)
+        subprocess.run(
+            ["clang++", "-x", "c++", "-std=c++17", "-O3", *flags, "-shared", "-o", str(path), "-"], input=source, text=True, check=True
+        )
         return ctypes.CDLL(str(path))
 
 
