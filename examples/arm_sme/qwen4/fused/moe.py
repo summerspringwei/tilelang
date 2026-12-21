@@ -2,7 +2,7 @@
 
 from functools import lru_cache
 
-from ..native.capture import launch
+from ..native.capture import current, launch
 import tilelang
 import torch
 from tilelang.arm_sme import language as T
@@ -157,15 +157,32 @@ def mlp(layer, x):
     select = torch.empty_like(ids)
     inverse = torch.empty((m, top), dtype=torch.int32)
     weights = torch.empty((m, top), dtype=torch.bfloat16)
-    count = torch.empty(1, dtype=torch.int32)
-    launch("route", route(e, top, padded), logits, weights, ids, select, inverse, count)
-    blocks = int(count[0]) if padded else m * top
-    rows = blocks * (16 if padded else 1)
-    ids = ids[:blocks]
-    a = torch.empty((rows, h), dtype=torch.float16 if compact else torch.bfloat16)
-    launch("gather", gather(h, compact), words(x), select[:rows], a.view(torch.uint16))
-    hidden = swiglu(experts.gate_up(a, ids, padded), inverse if padded else None)
-    routed = experts.down(hidden, ids, padded)
+    plan = current.get()
+    grouped = plan is not None and compact and plan.schedule is not None
+    if grouped and plan.schedule.vector_route and e % 16 == 0:
+        from ..native.experts import route_one
+
+        launch("route_one", route_one(e, top), words(logits), weights, ids, inverse)
+    else:
+        count = torch.empty(1, dtype=torch.int32)
+        launch("route", route(e, top, padded), logits, weights, ids, select, inverse, count)
+        blocks = int(count[0]) if padded else m * top
+        rows = blocks * (16 if padded else 1)
+        ids = ids[:blocks]
+    if grouped:
+        from ..native.experts import grouped_experts
+
+        gu, down = experts.gate_up, experts.down
+        config = plan.schedule
+        workers = min(config.workers, top)
+        routed = torch.empty(top, h, dtype=torch.float32)
+        kernel = grouped_experts(e, top, h, down.k, workers, config.lookahead, depth=config.depth)
+        launch("mlp.experts.grouped", kernel, words(x), gu.weight, gu.scales, down.weight, down.scales, ids, routed, workers)
+    else:
+        a = torch.empty((rows, h), dtype=torch.float16 if compact else torch.bfloat16)
+        launch("gather", gather(h, compact), words(x), select[:rows], a.view(torch.uint16))
+        hidden = swiglu(experts.gate_up(a, ids, padded), inverse if padded else None)
+        routed = experts.down(hidden, ids, padded)
     shared = layer.shared_expert
     values = project(shared.down_proj, swiglu(project(shared.gate_up, x)))
     activation = project(layer.shared_expert_gate, x)

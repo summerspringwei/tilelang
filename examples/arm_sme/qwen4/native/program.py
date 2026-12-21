@@ -3,6 +3,7 @@
 import ctypes
 from contextlib import contextmanager
 from threading import Lock
+from typing import NamedTuple
 from functools import lru_cache
 from pathlib import Path
 
@@ -30,11 +31,21 @@ def address(kernel):
     return ctypes.cast(kernel.adapter.lib.call, ctypes.c_void_p).value
 
 
+class ExpertSchedule(NamedTuple):
+    workers: int = 8
+    lookahead: int = 16
+    depth: int = 2
+    vector_route: bool = True
+
+
+DEFAULT_SCHEDULE = ExpertSchedule()
+
+
 class Program:
     """Prebind a fixed, single-request plan. All referenced tensors stay alive."""
 
     @torch.inference_mode()
-    def __init__(self, model, capacity=None, schedule=None):
+    def __init__(self, model, capacity=None, schedule=DEFAULT_SCHEDULE):
         limit = min(model.config.indexer_budget, model.config.max_position_embeddings)
         if capacity is None:
             capacity = limit
@@ -157,6 +168,7 @@ class Program:
             ],
         )
 
+    @torch.inference_mode()
     def reset(self, cache):
         if not 0 < cache.position < self.capacity:
             raise ValueError("Invalid prompt length")
