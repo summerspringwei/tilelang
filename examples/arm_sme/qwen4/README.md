@@ -4,7 +4,9 @@ A CPU text inference example for one unpadded request at a time on an Apple M4 M
 
 The CLI and `Engine()` default to **`sme-mopa`** with parallel batch-one decode. See the [decode measurements and bandwidth analysis](DECODE.md), [current operator profile](decode-results/operators.html) and [MOPA prefill design](MOPA.md). Pass `--baseline-decode` or `Engine(fast_decode=False)` to rerun the original MOPA schedule.
 
-For TileLang arithmetic throughout the text decoder, use **`--backend sme-fused`**. The [fused executor report](FUSED.md) covers operator fusion, numerical comparisons, dispatch tracing and dense weight compression.
+For faster batch-one decoding, use **`--backend sme-native`**. The [native replay report](NATIVE.md) covers preallocation, dispatch costs, expert kernel schedules and measurements on the M4 Max. It uses the [TileLang text decoder](fused/model.py) for prefill and replays the cached step in C++ when the request fits the indexer budget.
+
+For eager execution with the same TileLang arithmetic, use **`--backend sme-fused`**. The [fused executor report](FUSED.md) covers operator fusion, numerical comparisons, dispatch tracing and dense weight compression.
 
 ## Run
 
@@ -15,7 +17,7 @@ source .venv/bin/activate
 export PYTHONPATH="$PWD"
 uv pip install -r examples/arm_sme/qwen4/requirements.txt
 python -m examples.arm_sme.qwen4 --prompt "What is the capital of France? Answer in one word."
-python -m examples.arm_sme.qwen4 --chat --max-new-tokens 128
+python -m examples.arm_sme.qwen4 --backend sme-native --chat --max-new-tokens 128
 ```
 
 The default model path is `~/Models/Qwen4-35B-A3B-FP8`. Use `--model /path/to/weights` to override it. For a fresh machine only, download the pinned checkpoint with the command below. It requires about 60.2 GB of disk space.
@@ -31,6 +33,8 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 
 | Option | Routed expert weights | Execution |
 | --- | --- | --- |
+| `--backend sme-native` | Packed FP8 and original scales | Persistent decode buffers, grouped expert MLP, vector top-k and one native host call per step |
+| `--backend sme-native-expanded` | BF16 at load | Same native host loop with the existing BF16 expert projections |
 | `--backend sme-fused` | Packed FP8 and original scales | TileLang text operators, including attention, routing, activations and greedy selection |
 | `--backend sme-fused-expanded` | Convert FP8 to BF16 panels at load | Same fused execution with BF16 routed expert kernels |
 | `--backend sme-mopa` | Packed E4M3FN with original block scales | FP16 MOPA for grouped prompts, FP16 DOT and FP32 MLA for decode, BF16 dense panels |
@@ -40,7 +44,7 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 | `--backend torch` | Expand to BF16 at load | Transformers eager experts with a vectorized CPU convolution and PyTorch recurrent rule |
 | `--backend transformers` | Expand to BF16 at load | Original Transformers model computation with the same sharded embedding loader |
 
-The compact path stores 32.21 GB of expert codes and their scales. Expanding the experts adds about 32.21 GB of live weight data. All modes use file-backed FP8 n-gram lookups and the original BF16 dense weights. Peak memory also includes file mappings, packing temporaries, application and cache state. Run one model per process. The original `sme` and `sme-expanded` modes keep large dense matrices in PyTorch. The MOPA modes also pack eligible large projections for prefill. For MOPA comparisons, use `--no-dense` to disable the dense replacements and projection fusions. Both fused executors require dense panels and the optimized decode schedule.
+The compact path stores 32.21 GB of expert codes and their scales. Expanding the experts adds about 32.21 GB of live weight data. All modes use file-backed FP8 n-gram lookups and the original BF16 dense weights. Peak memory also includes file mappings, packing temporaries, application and cache state. Run one model per process. The original `sme` and `sme-expanded` modes keep large dense matrices in PyTorch. The MOPA modes also pack eligible large projections for prefill. For MOPA comparisons, use `--no-dense` to disable the dense replacements and projection fusions. Fused and native executors require dense panels and the optimized decode schedule.
 
 ## Implementation
 

@@ -1,0 +1,227 @@
+kind,operation,site,arguments,calls_per_token,isolated_ns_per_call,unchecked_ns_per_call,isolated_us_per_token,observed_dispatch_ns_per_call,observed_dispatch_us_per_token
+jit,pointwise.mix_kernel,pointwise.mix:178,"(uint16[1,4,2048],uint16[1,4,2048],uint16[1,2048]){}",81,6010.83,2077.08,486.87723,7600.308641975309,615.625
+jit,pointwise.residual,pointwise.inject:209,"(uint16[1,4,2048],uint16[1,2048],bfloat16[1,4],uint16[1,4,2048]){}",80,5285.42,1614.17,422.8336,7228.1,578.248
+jit,pointwise.scaled_silu,pointwise.mix:175,"(uint16[1,256],uint16[1,256]){}",81,4527.08,2080.42,366.69347999999997,5585.962962962963,452.463
+jit,attn_hyper_connection.hc_norm.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",40,8986.25,3207.08,359.45,7279.2,291.168
+jit,attn_hyper_connection.input_mix_weight_down.packed,optimized.forward:47,"(bfloat16[1,8192],bfloat16[4,4096,128],bfloat16[1,256],1){}",40,8022.5,2510.0,320.9,7146.95,285.878
+jit,mlp.experts.gate_up.weight,optimized.forward:147,"(uint16[8,2048],int8[256,16,1024,128],float32[256,8,16],int32[8],float32[8,1024],2){}",40,6742.08,1924.17,269.6832,11988.6,479.544
+jit,moe.reduce_experts,moe.mlp:190,"(float32[8,2048],int32[1,8],bfloat16[1,8],uint16[1,2048],bfloat16[1,1],uint16[1,2048]){}",40,6678.33,2089.58,267.1332,11065.7,442.628
+jit,linear.prepare_delta,linear.linear_attention:141,"(uint16[1,8192],bfloat16[1,64],float32[32],float32[32],float32[16,128],float32[16,128],float32[32,128],float32[32],float32[32],1){}",30,8867.92,2577.5,266.0376,13609.766666666666,408.293
+jit,mlp.experts.down.weight,optimized.forward:147,"(uint16[8,512],int8[256,32,256,128],float32[256,16,4],int32[8],float32[8,2048],2){}",40,6634.16,1893.75,265.3664,11781.3,471.252
+jit,attn_hyper_connection.input_mix_weight_up.packed,optimized.forward:47,"(bfloat16[1,256],bfloat16[128,128,128],bfloat16[1,8192],1){}",40,6455.83,2092.5,258.2332,7128.25,285.13
+jit,moe.route,moe.mlp:168,"(bfloat16[1,256],bfloat16[1,8],int32[8],int32[8],int32[1,8],int32[1]){}",40,5934.58,2096.25,237.38320000000002,10393.675,415.747
+jit,linear.gated_delta,linear.linear_attention:147,"(float32[16,128],float32[16,128],float32[32,128],float32[32],float32[32],float32[32,128,128],float32[32,128]){}",30,7463.75,1854.17,223.9125,13275.1,398.253
+jit,attn_hyper_connection.block_inject_weight.weight,pointwise.project:130,"(uint16[1,8192],uint16[4,8192],bfloat16[1,4]){}",40,5199.17,1835.42,207.96679999999998,5599.0,223.96
+host,view,pointwise.words:15,"(bfloat16[1,8192],torch.uint16){}",669,303.75,,203.20875,,
+jit,mlp.gate.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[4,1024,128],bfloat16[1,256],1){}",40,4183.75,1439.58,167.35,7433.25,297.33
+jit,mlp_hyper_connection.input_mix_weight_down.packed,optimized.forward:47,"(bfloat16[1,8192],bfloat16[4,4096,128],bfloat16[1,256],1){}",40,4172.09,1432.09,166.8836,7460.25,298.41
+jit,mlp.shared_expert.gate_up.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[16,1024,128],bfloat16[1,1024],1){}",40,4160.41,1432.92,166.41639999999998,6182.375,247.295
+jit,mlp.shared_expert.down_proj.packed,optimized.forward:47,"(bfloat16[1,512],bfloat16[32,256,128],bfloat16[1,2048],1){}",40,4105.84,1421.67,164.2336,7310.35,292.414
+jit,mlp_hyper_connection.hc_norm.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",40,4099.58,1485.83,163.9832,7381.275,295.251
+jit,mlp_hyper_connection.input_mix_weight_up.packed,optimized.forward:47,"(bfloat16[1,256],bfloat16[128,128,128],bfloat16[1,8192],1){}",40,4095.83,1432.92,163.8332,7208.3,288.332
+jit,mlp_hyper_connection.block_inject_weight.weight,pointwise.project:130,"(uint16[1,8192],uint16[4,8192],bfloat16[1,4]){}",40,3958.33,1480.83,158.3332,5792.7,231.708
+jit,moe.gather,moe.mlp:183,"(uint16[1,2048],int32[8],uint16[8,2048]){}",40,3937.91,1669.17,157.5164,5920.95,236.838
+jit,linear.convolution,linear.conv:55,"(uint16[1,8192],uint16[3,8192],float32[4,8192],uint16[1,8192],35){}",30,5135.42,1827.92,154.0626,9652.7,289.581
+jit,linear_attn.layer.in_proj_qkvz.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[192,1024,128],bfloat16[1,12288],2){}",30,5041.67,1642.5,151.2501,8258.233333333334,247.747
+jit,mlp.shared_expert_gate.weight,pointwise.project:130,"(uint16[1,2048],uint16[1,2048],bfloat16[1,1]){}",40,3731.25,1490.83,149.25,6868.725,274.749
+jit,linear_attn.layer.norm.weight,linear.linear_attention:151,"(float32[32,128],uint16[32,128],uint16[128],uint16[32,128]){}",30,4704.59,1635.42,141.13770000000002,6987.3,209.619
+jit,linear_attn.layer.in_proj_ab.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[1,1024,128],bfloat16[1,64],1){}",30,4537.09,1606.66,136.11270000000002,8068.1,242.043
+jit,linear_attn.layer.out_proj.packed,optimized.forward:47,"(bfloat16[1,4096],bfloat16[32,2048,128],bfloat16[1,2048],2){}",30,4185.41,1443.75,125.5623,6419.4,192.582
+jit,pointwise.packed_swiglu,pointwise.swiglu:68,"(float32[8,1024],uint16[8,512]){}",40,3108.33,1335.0,124.33319999999999,5114.525,204.581
+jit,pointwise.packed_swiglu,pointwise.swiglu:68,"(uint16[1,1024],uint16[1,512]){}",40,2946.25,1329.58,117.85,5304.15,212.166
+allocate,empty,optimized.forward:46,"((1,256)){'dtype': torch.bfloat16}",121,949.16,,114.84836,,
+allocate,empty,pointwise.normalize:96,"((1,8192)){'dtype': torch.bfloat16}",84,1182.92,,99.36528,,
+jit,attention.attention,attention.full_attention:263,"(bfloat16[1,16,256],bfloat16[36,2,256],uint16[36,2,256],uint16[1,16,256],int32[1,1],float32[1,48],uint16[1,16,256],1){}",10,9132.5,2804.58,91.325,16691.6,166.916
+host,view,pointwise.normalize:97,"(uint16[1,8192],-1,2048){}",168,451.25,,75.81,,
+host,view,pointwise.words:15,"(bfloat16[1,2048],torch.uint16){}",362,207.09,,74.96658000000001,,
+host,view,optimized.forward:52,"(bfloat16[1,256],(1,256)){}",121,597.92,,72.34831999999999,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,8192]){}",669,95.83,,64.11027,,
+allocate,empty,optimized.forward:46,"((1,8192)){'dtype': torch.bfloat16}",92,675.83,,62.17636,,
+host,view,pointwise.mix:178,"(uint16[1,8192],-1,4,2048){}",162,323.75,,52.4475,,
+allocate,empty,pointwise.project:129,"((1,4)){'dtype': torch.bfloat16}",80,635.83,,50.8664,,
+host,view,optimized.forward:52,"(bfloat16[1,8192],(1,8192)){}",92,523.75,,48.185,,
+host,reshape,optimized.forward:47,"(bfloat16[1,2048],1,2048){}",183,257.5,,47.1225,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,256],slice(None, 1, None)){}",121,380.41,,46.02961,,
+jit,self_attn.q_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[128,1024,128],bfloat16[1,8192],2){}",10,4194.58,1462.5,41.945800000000006,8408.4,84.084
+jit,self_attn.o_proj.packed,optimized.forward:47,"(bfloat16[1,4096],bfloat16[32,2048,128],bfloat16[1,2048],2){}",10,4182.5,1450.0,41.825,6737.6,67.376
+jit,self_attn.indexer.index_qk_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[10,1024,128],bfloat16[1,640],1){}",10,4180.42,1445.83,41.804199999999994,7204.5,72.045
+jit,self_attn.k_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[8,1024,128],bfloat16[1,512],1){}",10,4152.5,1442.08,41.525,8304.2,83.042
+jit,self_attn.v_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[8,1024,128],bfloat16[1,512],1){}",10,4145.42,1431.66,41.4542,6487.4,64.874
+allocate,empty_like,pointwise.mix:174,"(bfloat16[1,256]){}",81,490.0,,39.69,,
+jit,self_attn.k_norm.weight,pointwise.normalize:97,"(uint16[2,256],uint16[1,256],uint16[2,256]){}",10,3912.08,1470.42,39.1208,5075.1,50.751
+jit,self_attn.q_norm.weight,pointwise.normalize:97,"(uint16[16,256],uint16[1,256],uint16[16,256]){}",10,3855.0,1479.17,38.55,7612.6,76.126
+host,view,pointwise.normalize:97,"(uint16[8192],-1,2048){}",84,450.0,,37.8,,
+host,view,pointwise.words:15,"(bfloat16[1,256],torch.uint16){}",162,223.75,,36.2475,,
+host,view,pointwise.inject:209,"(uint16[1,8192],-1,4,2048){}",160,225.83,,36.1328,,
+allocate,empty,optimized.forward:46,"((1,2048)){'dtype': torch.bfloat16}",81,430.0,,34.83,,
+allocate,empty,pointwise.mix:177,"(1,2048){'dtype': torch.bfloat16}",81,417.5,,33.8175,,
+jit,attention.rotate,attention.rope:56,"(uint16[1,2,256],uint16[1,2,32]){}",10,3336.67,1319.59,33.366699999999994,6658.1,66.581
+jit,attention.rotate,attention.rope:56,"(uint16[1,16,256],uint16[1,2,32]){}",10,3307.5,1323.34,33.075,6741.6,67.416
+host,reshape,optimized.forward:47,"(bfloat16[1,8192],1,8192){}",81,404.59,,32.77179,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,8192],slice(None, 1, None)){}",92,326.25,,30.015,,
+host,split,linear.linear_attention:133,"(bfloat16[1,12288],(8192,4096)){'dim': -1}",30,987.08,,29.6124,,
+host,view,optimized.forward:52,"(bfloat16[1,2048],(1,2048)){}",81,355.84,,28.82304,,
+host,reshape,optimized.forward:47,"(bfloat16[1,256],1,256){}",81,331.67,,26.86527,,
+host,view,pointwise.words:15,"(bfloat16[8192],torch.uint16){}",84,295.0,,24.78,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,2048]){}",362,56.67,,20.51454,,
+allocate,empty_like,pointwise.inject:207,"(bfloat16[1,8192]){}",80,256.25,,20.5,,
+allocate,empty,moe.mlp:159,"((1,8)){'dtype': torch.bfloat16}",40,482.5,,19.3,,
+allocate,empty,pointwise.project:129,"((1,1)){'dtype': torch.bfloat16}",40,481.66,,19.2664,,
+allocate,empty,moe.mlp:158,"((1,8)){'dtype': torch.int32}",40,473.75,,18.95,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,2048],slice(None, 1, None)){}",81,224.59,,18.19179,,
+allocate,empty,moe.mlp:182,"((8,2048)){'dtype': torch.float16}",40,433.33,,17.3332,,
+allocate,empty,optimized.forward:145,"((8,1024)){'dtype': torch.float32}",40,433.33,,17.3332,,
+allocate,empty,optimized.forward:145,"((8,2048)){'dtype': torch.float32}",40,431.66,,17.2664,,
+allocate,empty,optimized.forward:46,"((1,1024)){'dtype': torch.bfloat16}",40,429.58,,17.1832,,
+allocate,empty,linear.conv:54,"((1,8192)){'dtype': torch.bfloat16}",31,519.58,,16.10698,,
+allocate,empty,optimized.forward:46,"((1,64)){'dtype': torch.bfloat16}",30,526.25,,15.7875,,
+allocate,empty,optimized.forward:46,"((1,12288)){'dtype': torch.bfloat16}",30,516.25,,15.4875,,
+host,view,pointwise.words:15,"(bfloat16[4,8192],torch.uint16){}",80,187.5,,15.0,,
+host,view,optimized.forward:52,"(bfloat16[1,1024],(1,1024)){}",40,353.33,,14.133199999999999,,
+copy,cat,attention.append:216,"((bfloat16[35,2,256],bfloat16[1,2,256])){}",20,658.33,,13.1666,,
+allocate,empty,moe.mlp:167,(1){'dtype': torch.int32},40,323.75,,12.95,,
+jit,embedding.weight,model.forward:131,"(int64[1],uint16[248320,2048],uint16[1,4,2048]){}",1,12825.0,4435.0,12.825,12124.0,12.124
+allocate,empty,moe.mlp:156,(8){'dtype': torch.int32},40,315.83,,12.633199999999999,,
+host,view,optimized.forward:52,"(bfloat16[1,12288],(1,12288)){}",30,405.83,,12.1749,,
+host,view,optimized.forward:52,"(bfloat16[1,64],(1,64)){}",30,388.75,,11.6625,,
+allocate,empty_like,moe.mlp:157,(int32[8]){},40,289.17,,11.5668,,
+allocate,empty,pointwise.swiglu:67,"(1,512){'dtype': torch.bfloat16}",40,286.67,,11.466800000000001,,
+allocate,empty,pointwise.swiglu:67,"(8,512){'dtype': torch.float16}",40,285.42,,11.4168,,
+allocate,empty_like,moe.mlp:189,"(bfloat16[1,2048]){}",40,260.83,,10.4332,,
+copy,contiguous,pointwise.words:15,"(bfloat16[1,16,256]){}",20,495.84,,9.916799999999999,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,256]){}",162,60.83,,9.85446,,
+host,split,attention.indices:226,"(bfloat16[1,5,128],(4,1)){'dim': 1}",10,912.91,,9.129100000000001,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,1024],slice(None, 1, None)){}",40,225.0,,9.0,,
+allocate,empty,optimized.forward:46,"((1,512)){'dtype': torch.bfloat16}",20,432.92,,8.6584,,
+allocate,empty,linear.linear_attention:150,"(32,128){'dtype': torch.bfloat16}",30,287.91,,8.637300000000002,,
+host,__getitem__,moe.mlp:171,"(int32[8],slice(None, 8, None)){}",40,215.0,,8.6,,
+host,__getitem__,moe.mlp:183,"(int32[8],slice(None, 8, None)){}",40,215.0,,8.6,,
+host,contiguous,optimized.forward:47,"(bfloat16[1,2048]){}",183,46.67,,8.540610000000001,,
+host,reshape,optimized.forward:47,"(bfloat16[1,512],1,512){}",40,213.33,,8.5332,,
+host,reshape,optimized.forward:47,"(bfloat16[1,4096],1,4096){}",40,211.25,,8.45,,
+allocate,empty,linear.linear_attention:139,(32){},30,279.17,,8.3751,,
+allocate,empty,linear.linear_attention:136,"(16,128){}",30,279.16,,8.3748,,
+allocate,empty_like,linear.linear_attention:140,(float32[32]){},30,277.92,,8.3376,,
+allocate,empty,linear.linear_attention:138,"(32,128){}",30,276.25,,8.2875,,
+allocate,empty_like,linear.linear_attention:137,"(float32[16,128]){}",30,260.0,,7.8,,
+jit,model.angles,model.forward:135,"(float32[32],bfloat16[1,2,32],35){}",1,7780.84,3736.25,7.78084,9292.0,9.292
+allocate,empty_like,linear.linear_attention:145,"(float32[32,128]){}",30,257.92,,7.7376000000000005,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,12288],slice(None, 1, None)){}",30,255.83,,7.674900000000001,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,64],slice(None, 1, None)){}",30,245.42,,7.3626,,
+host,view,pointwise.words:15,"(bfloat16[1,16,256],torch.uint16){}",50,144.58,,7.229000000000001,,
+host,contiguous,pointwise.words:15,(bfloat16[8192]){},84,84.58,,7.10472,,
+host,view,optimized.forward:52,"(bfloat16[1,512],(1,512)){}",20,346.67,,6.933400000000001,,
+host,view,linear.linear_attention:155,"(uint16[1,4096],-1,128){}",30,211.25,,6.3375,,
+host,view,linear.linear_attention:159,"(bfloat16[32,128],1,4096){}",30,206.67,,6.200099999999999,,
+host,contiguous,optimized.forward:47,"(bfloat16[1,8192]){}",81,74.58,,6.040979999999999,,
+host,view,pointwise.swiglu:68,"(float16[8,512],torch.uint16){}",40,144.17,,5.766799999999999,,
+host,view,moe.mlp:183,"(float16[8,2048],torch.uint16){}",40,144.16,,5.7664,,
+host,view,pointwise.words:15,"(bfloat16[1,1024],torch.uint16){}",40,143.75,,5.75,,
+host,view,optimized.forward:144,"(float16[8,2048],torch.uint16){}",40,143.34,,5.7336,,
+host,view,pointwise.swiglu:68,"(bfloat16[1,512],torch.uint16){}",40,142.92,,5.716799999999999,,
+host,view,optimized.forward:144,"(float16[8,512],torch.uint16){}",40,141.67,,5.666799999999999,,
+host,chunk,attention.full_attention:246,"(bfloat16[1,16,512],2,-1){}",10,562.5,,5.625,,
+jit,embedding.gate,embedding.ple:170,"(uint16[1,4,2048],uint16[1,4,2048],uint16[1,2048],uint16[1,4,2048]){}",1,5532.92,1645.83,5.53292,12166.0,12.166
+jit,embedding.hashes,embedding.ngrams:90,"(int64[1],int64[2],int64[3],int64[16],int64[16],int64[1,16]){}",1,5394.59,1906.25,5.39459,14208.0,14.208
+jit,linear.convolution,linear.conv:55,"(uint16[1,8192],uint16[9,8192],float32[4,8192],uint16[1,8192],35){}",1,5012.5,1782.92,5.0125,12375.0,12.375
+allocate,empty,pointwise.normalize:96,"((1,16,256)){'dtype': torch.bfloat16}",10,498.33,,4.9833,,
+allocate,empty,pointwise.normalize:96,"((1,2,256)){'dtype': torch.bfloat16}",10,497.08,,4.9708000000000006,,
+host,contiguous,optimized.forward:47,"(bfloat16[1,256]){}",81,61.25,,4.96125,,
+jit,embedding.lexical_residual,embedding.ple:175,"(uint16[1,8192],uint16[1,8192],uint16[1,8192],uint16[1,8192]){}",1,4752.09,1611.67,4.75209,9583.0,9.583
+copy,cat,attention.append:216,"((bfloat16[35,1,128],bfloat16[1,1,128])){}",10,467.08,,4.6708,,
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],15){}",1,4624.58,1853.34,4.62458,7333.0,7.333
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],39){}",1,4623.33,1792.5,4.62333,6875.0,6.875
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],6){}",1,4619.58,1770.84,4.61958,9750.0,9.75
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],19){}",1,4613.34,1774.17,4.61334,7001.0,7.001
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],76){}",1,4607.08,1791.25,4.60708,6708.0,6.708
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],42){}",1,4594.17,1764.59,4.59417,7082.0,7.082
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],51){}",1,4592.5,1765.83,4.5925,5875.0,5.875
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],98){}",1,4590.83,1775.0,4.5908299999999995,6459.0,6.459
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],28){}",1,4589.58,1767.08,4.58958,6833.0,6.833
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],68){}",1,4583.33,1761.66,4.58333,6666.0,6.666
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],119){}",1,4583.33,1772.5,4.58333,6625.0,6.625
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],86){}",1,4562.5,1780.84,4.5625,6667.0,6.667
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],94){}",1,4557.5,1767.92,4.5575,6626.0,6.626
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],111){}",1,4549.58,1770.42,4.54958,6542.0,6.542
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],120){}",1,4546.67,1769.16,4.54667,6458.0,6.458
+jit,embedding.lookup,embedding.ngrams:109,"(int64[16],uint8[1250028,128],uint16[256],uint16[16,128],62){}",1,4546.25,1762.08,4.54625,6833.0,6.833
+host,__getitem__,optimized.forward:52,"(bfloat16[1,512],slice(None, 1, None)){}",20,225.0,,4.5,,
+host,view,pointwise.words:15,"(bfloat16[1,2,256],torch.uint16){}",30,147.5,,4.425,,
+allocate,empty,optimized.forward:46,"((1,640)){'dtype': torch.bfloat16}",10,430.42,,4.3042,,
+host,view,pointwise.words:15,"(bfloat16[1,4096],torch.uint16){}",30,143.33,,4.299900000000001,,
+host,view,pointwise.words:15,"(bfloat16[32,128],torch.uint16){}",30,143.33,,4.299900000000001,,
+jit,head.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[3880,1024,128],bfloat16[1,248320],4){}",1,4190.83,1432.5,4.19083,10625.0,10.625
+host,view,pointwise.normalize:97,"(uint16[1,16,256],-1,256){}",20,208.75,,4.175,,
+host,view,pointwise.normalize:97,"(uint16[1,2,256],-1,256){}",20,208.33,,4.166600000000001,,
+jit,ple.value_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[32,1024,128],bfloat16[1,2048],1){}",1,4155.42,1441.66,4.15542,10791.0,10.791
+jit,mixer.input_mix_weight_down.packed,optimized.forward:47,"(bfloat16[1,8192],bfloat16[4,4096,128],bfloat16[1,256],1){}",1,4143.34,1438.75,4.14334,7084.0,7.084
+jit,ple.key_proj.packed,optimized.forward:47,"(bfloat16[1,2048],bfloat16[128,1024,128],bfloat16[1,8192],2){}",1,4140.0,1426.67,4.14,10458.0,10.458
+host,view,pointwise.words:15,"(bfloat16[128],torch.uint16){}",30,137.5,,4.125,,
+jit,mixer.input_mix_weight_up.packed,optimized.forward:47,"(bfloat16[1,256],bfloat16[128,128,128],bfloat16[1,8192],1){}",1,4115.84,1427.08,4.11584,7000.0,7.0
+jit,mixer.hc_norm.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",1,4110.42,1487.5,4.11042,7333.0,7.333
+host,contiguous,pointwise.words:15,"(bfloat16[4,8192]){}",80,51.25,,4.1,,
+host,view,pointwise.normalize:97,"(uint16[256],-1,256){}",20,204.59,,4.0918,,
+jit,ple.norm_key.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",1,4091.25,1488.34,4.09125,6875.0,6.875
+jit,ple.norm_conv.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",1,4084.59,1497.5,4.08459,4542.0,4.542
+jit,ple.norm_query.weight,pointwise.normalize:97,"(uint16[4,2048],uint16[4,2048],uint16[4,2048]){}",1,4070.84,1490.83,4.0708400000000005,6292.0,6.292
+copy,cat,attention.append:216,"((bfloat16[35,2,32],bfloat16[1,2,32])){}",10,390.42,,3.9042000000000003,,
+host,view,optimized.forward:52,"(bfloat16[1,640],(1,640)){}",10,360.84,,3.6083999999999996,,
+allocate,empty,attention.indices:232,"(1,1){'dtype': torch.int32}",10,335.0,,3.35,,
+allocate,empty,attention.full_attention:261,"(1,48){}",10,315.83,,3.1582999999999997,,
+host,view,pointwise.words:15,"(bfloat16[1,2,32],torch.uint16){}",20,143.75,,2.875,,
+host,flatten,embedding.ngrams:109,"(int64[1,16]){}",16,175.84,,2.81344,,
+host,view,pointwise.words:15,"(bfloat16[256],torch.uint16){}",20,137.08,,2.7416000000000005,,
+allocate,empty_like,attention.full_attention:262,"(bfloat16[1,16,256]){}",10,262.5,,2.625,,
+host,view,attention.indices:226,"(bfloat16[1,640],1,5,128){}",10,234.16,,2.3416,,
+host,view,attention.full_attention:249,"(bfloat16[1,512],1,-1,256){}",10,231.67,,2.3167,,
+host,view,attention.full_attention:248,"(bfloat16[1,512],1,-1,256){}",10,231.25,,2.3125,,
+host,view,pointwise.words:15,"(bfloat16[16,128],torch.uint16){}",16,143.75,,2.3,,
+host,view,attention.full_attention:245,"(bfloat16[1,8192],1,-1,512){}",10,225.42,,2.2542,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,640],slice(None, 1, None)){}",10,224.58,,2.2458,,
+jit,model.self.best,model.select_token:116,"(uint16[248320],int32[1]){}",1,2207.92,1125.0,2.20792,9541.0,9.541
+host,view,attention.full_attention:264,"(bfloat16[1,16,256],1,-1){}",10,209.58,,2.0958,,
+host,contiguous,pointwise.swiglu:64,"(float32[8,1024]){}",40,39.59,,1.5836000000000001,,
+host,contiguous,optimized.forward:47,"(bfloat16[1,4096]){}",40,39.17,,1.5668000000000002,,
+host,contiguous,optimized.forward:47,"(bfloat16[1,512]){}",40,39.17,,1.5668000000000002,,
+host,contiguous,optimized.forward:147,"(uint16[8,2048]){}",40,38.75,,1.55,,
+host,contiguous,optimized.forward:147,"(uint16[8,512]){}",40,38.75,,1.55,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,1024]){}",40,38.75,,1.55,,
+host,view,pointwise.words:15,"(bfloat16[36,2,256],torch.uint16){}",10,145.83,,1.4583000000000002,,
+host,contiguous,pointwise.words:15,(bfloat16[128]){},30,40.0,,1.2,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,16,256]){}",30,40.0,,1.2,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,4096]){}",30,39.59,,1.1877,,
+host,contiguous,pointwise.words:15,"(bfloat16[32,128]){}",30,39.58,,1.1873999999999998,,
+allocate,empty,model.forward:130,"(1,4,2048){'dtype': torch.bfloat16}",1,1179.58,,1.1795799999999999,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,2,256]){}",30,39.17,,1.1751,,
+allocate,empty,model.forward:134,"(1,2,32){'dtype': torch.bfloat16}",1,837.5,,0.8375,,
+host,contiguous,pointwise.words:15,(bfloat16[256]){},20,40.0,,0.8,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,2,32]){}",20,39.58,,0.7915999999999999,,
+host,reshape,model.forward:122,"(int64[1,1],-1){}",1,742.08,,0.7420800000000001,,
+host,view,embedding.ple:171,"(uint16[1,8192],-1,4,2048){}",3,224.17,,0.6725099999999999,,
+host,flatten,model.forward:132,"(bfloat16[1,4,2048],1){}",1,640.0,,0.64,,
+host,contiguous,pointwise.words:15,"(bfloat16[16,128]){}",16,39.17,,0.62672,,
+host,view,pointwise.words:15,"(bfloat16[1,4,2048],torch.uint16){}",1,568.75,,0.56875,,
+host,view,pointwise.words:15,"(bfloat16[248320,2048],torch.uint16){}",1,555.0,,0.555,,
+host,__getitem__,profile.replay_trace:118,"(bfloat16[1,1,248320],(0,-1)){}",1,464.17,,0.46417,,
+allocate,empty,optimized.forward:46,"((1,248320)){'dtype': torch.bfloat16}",1,430.42,,0.43042,,
+host,contiguous,attention.indices:228,"(bfloat16[1,1,128]){}",10,39.59,,0.39590000000000003,,
+host,contiguous,pointwise.words:15,"(bfloat16[36,2,256]){}",10,39.17,,0.39170000000000005,,
+host,view,optimized.forward:52,"(bfloat16[1,248320],(1,248320)){}",1,367.5,,0.3675,,
+allocate,empty,embedding.ngrams:89,"(1,16){'dtype': torch.int64}",1,319.59,,0.31959,,
+allocate,empty,model.select_token:115,(1){'dtype': torch.int32},1,312.5,,0.3125,,
+allocate,empty,embedding.ngrams:100,"(16,128){'dtype': torch.bfloat16}",1,286.25,,0.28625,,
+allocate,empty_like,embedding.ple:174,"(bfloat16[1,8192]){}",1,253.75,,0.25375,,
+allocate,empty_like,embedding.ple:169,"(bfloat16[1,8192]){}",1,252.92,,0.25292,,
+host,__getitem__,model.forward:148,"(bfloat16[1,8192],slice(-1, None, None)){}",1,225.83,,0.22583,,
+host,__getitem__,optimized.forward:52,"(bfloat16[1,248320],slice(None, 1, None)){}",1,225.83,,0.22583,,
+host,view,embedding.ngrams:110,"(bfloat16[16,128],1,-1){}",1,209.17,,0.20917,,
+host,unsqueeze,model.forward:149,"(bfloat16[1,248320],0){}",1,200.83,,0.20083,,
+host,__getitem__,model.select_token:117,"(int32[1],0){}",1,200.42,,0.20042,,
+host,tolist,embedding.ngrams:106,(int64[16]){},1,197.92,,0.19791999999999998,,
+host,flatten,embedding.ngrams:106,"(int64[1,16]){}",1,176.67,,0.17667,,
+host,contiguous,pointwise.words:15,"(bfloat16[248320,2048]){}",1,142.92,,0.14292,,
+host,contiguous,pointwise.words:15,"(bfloat16[1,4,2048]){}",1,142.08,,0.14208,,
+host,contiguous,model.forward:122,(int64[1]){},1,141.25,,0.14125,,
+host,view,pointwise.words:15,"(bfloat16[248320],torch.uint16){}",1,137.5,,0.1375,,
+host,__int__,model.select_token:117,(int32[]){},1,94.17,,0.09417,,
+host,contiguous,pointwise.words:15,(bfloat16[248320]){},1,39.58,,0.03958,,
