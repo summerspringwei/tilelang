@@ -11,7 +11,13 @@ python -m examples.arm_sme.qwen4 --backend sme-mega-q4 --chat --max-new-tokens 1
 python -m examples.arm_sme.qwen4.quant.benchmark --out /tmp/quant.json --repeats 7
 ```
 
-## Results
+## Current schedule
+
+The decoder now uses [pipelined Q4 GEMV](PIPELINE.md) by default within
+`sme-mega-q4`. That report compares the new and original Q4 schedules at
+identical precision. The results below record the original Q4 comparison.
+
+## Original results
 
 All three targeted families exceeded 2× speedup in both matched replays on the M4 Max. The counting replay used 35 prompt tokens, 15 cached tokens and seven repeats. The explanation replay used 34 prompt tokens, 47 cached tokens and three repeats. Each table entry is the median across runs of the mean milliseconds per cached step. See the [per-run measurements and outputs](quant-results/comparison.json).
 

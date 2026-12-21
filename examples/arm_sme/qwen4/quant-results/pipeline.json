@@ -1,0 +1,392 @@
+{
+  "torch_version": "2.16.0",
+  "workers": 2,
+  "bytes_per_token": {
+    "routed_experts": 534773760,
+    "linear_projections": 542638080,
+    "vocabulary": 270172160
+  },
+  "stage_bytes_per_token": {
+    "linear_attn.layer.in_proj_qkvz": 401080320,
+    "linear_attn.layer.out_proj": 133693440,
+    "mlp.experts.grouped": 534773760,
+    "head": 270172160
+  },
+  "target_gbs": 284,
+  "counting": {
+    "cached_steps": 15,
+    "identical_logits": true,
+    "reference": {
+      "decode_s": [
+        0.312974541913718,
+        0.31300600385293365,
+        0.32568204309791327,
+        0.31298983190208673,
+        0.31219849782064557
+      ],
+      "profile_ms": [
+        {
+          "other": 12.344771066666667,
+          "linear_projections": 3.3360944,
+          "routed_experts": 3.4639694,
+          "vocabulary": 1.7129026666666667
+        },
+        {
+          "other": 12.340337533333333,
+          "linear_projections": 3.3341944666666667,
+          "routed_experts": 3.4678612666666666,
+          "vocabulary": 1.7045471333333333
+        },
+        {
+          "other": 12.372790266666666,
+          "linear_projections": 3.3424049333333334,
+          "routed_experts": 3.473814866666667,
+          "vocabulary": 1.6987611333333332
+        },
+        {
+          "other": 12.353890933333334,
+          "linear_projections": 3.334043266666667,
+          "routed_experts": 3.468023533333333,
+          "vocabulary": 1.7033222
+        },
+        {
+          "other": 12.4130894,
+          "linear_projections": 3.3500966666666665,
+          "routed_experts": 3.4812917333333333,
+          "vocabulary": 1.7075668
+        }
+      ],
+      "stage_ms": [
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4311588,
+          "linear_attn.layer.out_proj": 0.8400406666666667,
+          "mlp.experts.grouped": 3.4639694,
+          "head": 1.6278472666666666
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4302504666666667,
+          "linear_attn.layer.out_proj": 0.839081,
+          "mlp.experts.grouped": 3.4678612666666666,
+          "head": 1.6305055333333334
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4377132,
+          "linear_attn.layer.out_proj": 0.8394327333333333,
+          "mlp.experts.grouped": 3.473814866666667,
+          "head": 1.6266000666666667
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4311144666666666,
+          "linear_attn.layer.out_proj": 0.8382538,
+          "mlp.experts.grouped": 3.468023533333333,
+          "head": 1.6304194666666667
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.444319533333333,
+          "linear_attn.layer.out_proj": 0.8403196666666667,
+          "mlp.experts.grouped": 3.4812917333333333,
+          "head": 1.6343862
+        }
+      ],
+      "median_ms": {
+        "other": 12.353890933333334,
+        "linear_projections": 3.3360944,
+        "routed_experts": 3.468023533333333,
+        "vocabulary": 1.7045471333333333
+      },
+      "tokens_s": 47.92487956826815,
+      "effective_gbs": {
+        "routed_experts": 154.20130655399436,
+        "linear_projections": 162.6566922087097,
+        "vocabulary": 158.50084442761278,
+        "combined": 158.29781607581728
+      },
+      "stage_gbs": {
+        "linear_attn.layer.in_proj_qkvz": 164.97495762103242,
+        "linear_attn.layer.out_proj": 159.26641253208217,
+        "mlp.experts.grouped": 154.20130655399436,
+        "head": 165.70714808279195
+      }
+    },
+    "pipeline": {
+      "decode_s": [
+        0.27587403962388635,
+        0.2755482071079314,
+        0.2754701250232756,
+        0.2762946649454534,
+        0.2755346246995032
+      ],
+      "profile_ms": [
+        {
+          "other": 12.289979733333332,
+          "linear_projections": 2.3527674,
+          "routed_experts": 2.5581786,
+          "vocabulary": 1.1728940666666667
+        },
+        {
+          "other": 12.310328866666667,
+          "linear_projections": 2.357453066666667,
+          "routed_experts": 2.559258266666667,
+          "vocabulary": 1.1712222666666667
+        },
+        {
+          "other": 12.3216478,
+          "linear_projections": 2.3601700666666665,
+          "routed_experts": 2.5723021333333334,
+          "vocabulary": 1.1738308
+        },
+        {
+          "other": 12.325182466666666,
+          "linear_projections": 2.3547306,
+          "routed_experts": 2.5593357333333335,
+          "vocabulary": 1.1725387333333332
+        },
+        {
+          "other": 12.325376733333334,
+          "linear_projections": 2.3514988666666667,
+          "routed_experts": 2.5595880666666666,
+          "vocabulary": 1.1723668
+        }
+      ],
+      "stage_ms": [
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6804644,
+          "linear_attn.layer.out_proj": 0.6088553333333333,
+          "mlp.experts.grouped": 2.5581786,
+          "head": 1.1016998666666666
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6840388,
+          "linear_attn.layer.out_proj": 0.6098036666666666,
+          "mlp.experts.grouped": 2.559258266666667,
+          "head": 1.1003472666666667
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.686943,
+          "linear_attn.layer.out_proj": 0.6093466666666667,
+          "mlp.experts.grouped": 2.5723021333333334,
+          "head": 1.1031084666666666
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6823998,
+          "linear_attn.layer.out_proj": 0.6085997333333333,
+          "mlp.experts.grouped": 2.5593357333333335,
+          "head": 1.1011055333333333
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6801410666666667,
+          "linear_attn.layer.out_proj": 0.6075028666666666,
+          "mlp.experts.grouped": 2.5595880666666666,
+          "head": 1.1018361333333333
+        }
+      ],
+      "median_ms": {
+        "other": 12.3216478,
+        "linear_projections": 2.3547306,
+        "routed_experts": 2.5593357333333335,
+        "vocabulary": 1.1725387333333332
+      },
+      "tokens_s": 54.436935581745765,
+      "effective_gbs": {
+        "routed_experts": 208.95021822850074,
+        "linear_projections": 230.44592871897956,
+        "vocabulary": 230.4164052917428,
+        "combined": 221.4015835165736
+      },
+      "stage_gbs": {
+        "linear_attn.layer.in_proj_qkvz": 238.39774588656036,
+        "linear_attn.layer.out_proj": 219.5816192790187,
+        "mlp.experts.grouped": 208.95021822850074,
+        "head": 245.23208922357438
+      }
+    }
+  },
+  "explanation": {
+    "cached_steps": 47,
+    "identical_logits": true,
+    "reference": {
+      "decode_s": [
+        0.9958324111066759,
+        1.0026321266777813,
+        1.0191870839335024,
+        0.9945891271345317,
+        0.9939713343046606
+      ],
+      "profile_ms": [
+        {
+          "other": 12.672977170212766,
+          "linear_projections": 3.332618234042553,
+          "routed_experts": 3.4580342978723406,
+          "vocabulary": 1.700093085106383
+        },
+        {
+          "other": 13.028985361702128,
+          "linear_projections": 3.446860723404255,
+          "routed_experts": 3.572941234042553,
+          "vocabulary": 1.7603633829787233
+        },
+        {
+          "other": 12.971143361702127,
+          "linear_projections": 3.444444276595745,
+          "routed_experts": 3.5641978085106385,
+          "vocabulary": 1.7488670425531916
+        },
+        {
+          "other": 12.666795340425532,
+          "linear_projections": 3.3367536170212766,
+          "routed_experts": 3.4603679361702127,
+          "vocabulary": 1.7011444042553192
+        },
+        {
+          "other": 12.67623985106383,
+          "linear_projections": 3.3394220425531915,
+          "routed_experts": 3.4616444680851064,
+          "vocabulary": 1.707892829787234
+        }
+      ],
+      "stage_ms": [
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4285661914893617,
+          "linear_attn.layer.out_proj": 0.8393665957446809,
+          "mlp.experts.grouped": 3.4580342978723406,
+          "head": 1.6271621914893617
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.514078085106383,
+          "linear_attn.layer.out_proj": 0.8647561914893617,
+          "mlp.experts.grouped": 3.572941234042553,
+          "head": 1.6866125319148937
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.5129447872340425,
+          "linear_attn.layer.out_proj": 0.8651972765957446,
+          "mlp.experts.grouped": 3.5641978085106385,
+          "head": 1.6760824680851063
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.432723425531915,
+          "linear_attn.layer.out_proj": 0.8395594893617021,
+          "mlp.experts.grouped": 3.4603679361702127,
+          "head": 1.6283315319148937
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 2.4344813617021277,
+          "linear_attn.layer.out_proj": 0.8403101276595745,
+          "mlp.experts.grouped": 3.4616444680851064,
+          "head": 1.6307784255319149
+        }
+      ],
+      "median_ms": {
+        "other": 12.67623985106383,
+        "linear_projections": 3.3394220425531915,
+        "routed_experts": 3.4616444680851064,
+        "vocabulary": 1.707892829787234
+      },
+      "tokens_s": 47.19669642783423,
+      "effective_gbs": {
+        "routed_experts": 154.48546635288147,
+        "linear_projections": 162.49460927230393,
+        "vocabulary": 158.19034736134907,
+        "combined": 158.37236330390166
+      },
+      "stage_gbs": {
+        "linear_attn.layer.in_proj_qkvz": 164.7498010498527,
+        "linear_attn.layer.out_proj": 159.10011744397508,
+        "mlp.experts.grouped": 154.48546635288147,
+        "head": 165.6706734465642
+      }
+    },
+    "pipeline": {
+      "decode_s": [
+        0.8808163311332464,
+        0.9184856689535081,
+        0.8778912932612002,
+        0.8794898297637701,
+        0.8789980378933251
+      ],
+      "profile_ms": [
+        {
+          "other": 12.673430042553191,
+          "linear_projections": 2.3646007659574466,
+          "routed_experts": 2.5631467021276597,
+          "vocabulary": 1.176933489361702
+        },
+        {
+          "other": 12.847745063829787,
+          "linear_projections": 2.4138869574468087,
+          "routed_experts": 2.6164242127659576,
+          "vocabulary": 1.2019344255319149
+        },
+        {
+          "other": 13.022921425531916,
+          "linear_projections": 2.468117319148936,
+          "routed_experts": 2.6653472978723403,
+          "vocabulary": 1.2211826170212765
+        },
+        {
+          "other": 12.662972553191489,
+          "linear_projections": 2.369853978723404,
+          "routed_experts": 2.5739170425531914,
+          "vocabulary": 1.1748644680851064
+        },
+        {
+          "other": 12.624151638297873,
+          "linear_projections": 2.354955574468085,
+          "routed_experts": 2.5605895744680853,
+          "vocabulary": 1.1736676382978724
+        }
+      ],
+      "stage_ms": [
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6898152127659574,
+          "linear_attn.layer.out_proj": 0.6109783829787234,
+          "mlp.experts.grouped": 2.5631467021276597,
+          "head": 1.1049592978723404
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.7323001276595744,
+          "linear_attn.layer.out_proj": 0.6163355319148937,
+          "mlp.experts.grouped": 2.6164242127659576,
+          "head": 1.1302322978723405
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.7705050212765958,
+          "linear_attn.layer.out_proj": 0.6310636382978724,
+          "mlp.experts.grouped": 2.6653472978723403,
+          "head": 1.1490080425531914
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6935693191489363,
+          "linear_attn.layer.out_proj": 0.6122705744680851,
+          "mlp.experts.grouped": 2.5739170425531914,
+          "head": 1.1030071276595745
+        },
+        {
+          "linear_attn.layer.in_proj_qkvz": 1.6834660638297871,
+          "linear_attn.layer.out_proj": 0.607884340425532,
+          "mlp.experts.grouped": 2.5605895744680853,
+          "head": 1.1029991276595745
+        }
+      ],
+      "median_ms": {
+        "other": 12.673430042553191,
+        "linear_projections": 2.369853978723404,
+        "routed_experts": 2.5739170425531914,
+        "vocabulary": 1.176933489361702
+      },
+      "tokens_s": 53.44007219801978,
+      "effective_gbs": {
+        "routed_experts": 207.76650962671755,
+        "linear_projections": 228.97532289829476,
+        "vocabulary": 229.5560135233514,
+        "combined": 220.24256917134647
+      },
+      "stage_gbs": {
+        "linear_attn.layer.in_proj_qkvz": 236.8254522947744,
+        "linear_attn.layer.out_proj": 218.35679448771035,
+        "mlp.experts.grouped": 207.76650962671755,
+        "head": 244.50869866449497
+      }
+    }
+  }
+}
