@@ -1,0 +1,165 @@
+"""Measure eager decode launch costs using typed no-ops. Run in an isolated process."""
+
+import argparse
+from collections import Counter
+from pathlib import Path
+import json
+import linecache
+from statistics import median
+import sys
+from time import perf_counter_ns
+from unittest.mock import patch
+
+import torch
+from torch.overrides import TorchFunctionMode
+from tilelang.jit.kernel import JITKernel
+
+from ..engine import Engine
+from ..checkpoint import DEFAULT_MODEL
+from .abi import signature, stubs
+
+
+def sample(fn, args, kwargs, repeats, loops):
+    fn(*args, **kwargs)
+    times = []
+    for _ in range(repeats):
+        start = perf_counter_ns()
+        for _j in range(loops):
+            fn(*args, **kwargs)
+        times.append((perf_counter_ns() - start) / loops)
+    return median(times)
+
+
+def describe(x):
+    if isinstance(x, torch.Tensor):
+        return str(x.dtype).split(".")[-1] + "[" + ",".join(map(str, x.shape)) + "]"
+    if isinstance(x, (tuple, list)):
+        return "(" + ",".join(map(describe, x)) + ")"
+    return str(x)
+
+
+def site(frame):
+    while frame and frame.f_globals.get("__name__", "").startswith("torch"):
+        frame = frame.f_back
+    return f"{Path(frame.f_code.co_filename).stem}.{frame.f_code.co_name}:{frame.f_lineno}"
+
+
+def replay_trace(engine, inputs, token):
+    """Take one shape trace. Never use the instrumented time as the latency."""
+    state = engine.model(input_ids=inputs).cache
+    step = torch.tensor([[token]])
+    counts = Counter()
+    samples = {}
+    weights = {p.data_ptr(): name for name, p in list(engine.model.named_buffers()) + list(engine.model.named_parameters()) if p.numel()}
+
+    def record(kind, op, loc, fn, args, kwargs):
+        shapes = describe(args) + str(kwargs)
+        key = (kind, op, loc, shapes)
+        counts[key] += 1
+        samples.setdefault(key, (fn, args, kwargs))
+
+    original = JITKernel.__call__
+
+    def launch(kernel, *args, **kwargs):
+        caller = sys._getframe(1)
+        expr = linecache.getline(caller.f_code.co_filename, caller.f_lineno).strip().split("(", 1)[0]
+        label = f"{Path(caller.f_code.co_filename).stem}.{expr}"
+        # Disambiguate equal-size projections at different sites in a block.
+        for arg in args[1:]:
+            if isinstance(arg, torch.Tensor) and (name := weights.get(arg.data_ptr())) and name.endswith((".packed", ".weight")):
+                parts = name.split(".")
+                label = ".".join(parts[2:] if parts[0] == "layers" else parts)
+                break
+        record("jit", label, site(sys._getframe(1)), kernel, args, kwargs)
+        return original(kernel, *args, **kwargs)
+
+    class Trace(TorchFunctionMode):
+        def __torch_function__(self, func, types, args=(), kwargs=None):
+            kwargs = kwargs or {}
+            name = func.__name__
+            if name in {
+                "empty",
+                "empty_like",
+                "zeros",
+                "full",
+                "cat",
+                "contiguous",
+                "reshape",
+                "view",
+                "flatten",
+                "chunk",
+                "split",
+                "__getitem__",
+                "item",
+                "tolist",
+                "unsqueeze",
+            }:
+                kind = (
+                    "allocate"
+                    if name in {"empty", "empty_like", "zeros", "full"}
+                    else "copy"
+                    if name == "cat" or (name == "contiguous" and not args[0].is_contiguous())
+                    else "host"
+                )
+                record(kind, name, site(sys._getframe(1)), func, args, kwargs)
+            return func(*args, **kwargs)
+
+    with patch.object(JITKernel, "__call__", launch), Trace():
+        out = engine.model(input_ids=step, cache=state)
+        engine.model.select_token(out.logits[0, -1])
+    return counts, samples
+
+
+@torch.inference_mode()
+def profile(engine, inputs, teacher, repeats=7, loops=100):
+    counts, samples = replay_trace(engine, inputs, teacher[0])
+    types = tuple(sorted({signature(fn) for fn, _, _ in samples.values() if isinstance(fn, JITKernel)}))
+    null = stubs(types)
+    rows = []
+    totals = Counter()
+    calls = Counter()
+    for key, count in counts.items():
+        kind, op, loc, shape = key
+        fn, args, kwargs = samples[key]
+        if kind == "jit":
+            # Same Cython checks, dynamic sizes, ctypes marshalling and FFI,
+            # without the actual kernel, streaming transition or worker fork.
+            with patch.object(fn.adapter.lib, "call", null[signature(fn)]):
+                ns = sample(fn, args, kwargs, repeats, loops)
+                unchecked = sample(fn, args, dict(kwargs, skip_tensor_validation=True), repeats, loops)
+        else:
+            ns = sample(fn, args, kwargs, repeats, loops)
+            unchecked = None
+        rows.append(
+            dict(kind=kind, op=op, site=loc, arguments=shape, calls=count, ns=ns, unchecked_ns=unchecked, us_per_token=ns * count / 1000)
+        )
+        totals[kind] += ns * count / 1e6
+        calls[kind] += count
+    return dict(
+        prompt_tokens=inputs.numel(),
+        first_cached_token=teacher[0],
+        repeats=repeats,
+        loops=loops,
+        calls=calls,
+        estimated_ms_per_token=totals,
+        rows=sorted(rows, key=lambda r: -r["us_per_token"]),
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    args = parser.parse_args()
+    torch.set_num_threads(4)
+    engine = Engine(args.model, "sme-fused")
+    ref = json.loads((Path(__file__).parents[1] / "fused-results/sme-fused.json").read_text())
+    inputs = torch.tensor([ref["input_ids"]])
+    engine.run(inputs, 2, teacher=ref["teacher"])
+    report = profile(engine, inputs, ref["teacher"])
+    print(report["calls"], report["estimated_ms_per_token"])
+    args.out.write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()
