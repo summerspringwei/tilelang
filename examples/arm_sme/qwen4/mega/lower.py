@@ -15,6 +15,8 @@ class Stage:
     types: tuple
     task: int | None
     source: str
+    shared: bool = False
+    split_rows: bool = False
 
     def invoke(self, args, worker="lane"):
         values = [
@@ -24,7 +26,7 @@ class Stage:
         return f"{self.name}({', '.join(values)})"
 
 
-def lower_stage(kernel, index):
+def lower_stage(kernel, index, shared=False, split_rows=False):
     # The CPU wrapper restores PrimFunc argument order, including unused buffers
     # and dynamic extents. Keep that order even when codegen prunes parameters.
     source = kernel.get_kernel_source()
@@ -49,8 +51,12 @@ def lower_stage(kernel, index):
         raise ValueError("Parallel task index must be int32")
     formal = ", ".join(f"{t} {n}" for t, n in zip(types, names, strict=True))
     symbol = f"stage_{index}"
-    code = f"INLINE int32_t {symbol}({formal}) STREAM {{" + body
-    return Stage(symbol, types, task, code)
+    # Keep large batched activation workspaces in separate stack frames.
+    # Otherwise Clang can reserve every projection's scratch simultaneously
+    # and overflow the 512 KiB Darwin worker stack.
+    prefix = "static __attribute__((noinline))" if shared else "INLINE"
+    code = f"{prefix} int32_t {symbol}({formal}) STREAM {{" + body
+    return Stage(symbol, types, task, code, shared, split_rows)
 
 
 def partition(plan):
@@ -65,23 +71,31 @@ def partition(plan):
             stage = ("append", "split")[opcode]
         else:
             kernel = owner[0]
-            if kernel not in stages:
-                stages[kernel] = lower_stage(kernel, len(stages))
-            stage = stages[kernel]
+            shared = i in getattr(plan, "shared", ())
+            split_rows = i in getattr(plan, "split_rows", ())
+            key = (kernel, shared, split_rows)
+            if key not in stages:
+                stages[key] = lower_stage(kernel, len(stages), shared, split_rows)
+            stage = stages[key]
             if stage.task is not None:
                 width = plan.table[20 * i + 4 + stage.task]
                 if not 1 <= width <= 64:
                     raise ValueError("Unsupported worker count")
+            calls = 1 if shared else getattr(plan, "batch", 1)
+            tasks += calls * (width - 1)
+            if split_rows:
+                if width != 1 or shared:
+                    raise ValueError("Only independent serial stages can split across rows")
+                width = 2
             if opcode == 2:
-                entries += plan.table[20 * i + 8]
+                entries += calls * plan.table[20 * i + 8]
                 stage = ("lookup", stage)
             else:
-                entries += 1
+                entries += calls
         if not regions or width > 1:
             regions.append((width, []))
         regions[-1][1].append(stage)
         forks += int(width > 1)
-        tasks += width - 1
     layout = {}
     offsets = []
     for width, region in regions:
@@ -99,15 +113,22 @@ def partition(plan):
     return list(stages.values()), list(layout), offsets, metrics
 
 
-def emit_region(number, stages):
+def emit_region(number, stages, batch=1, stride=0):
     lines = [f"case {number}: {{"]
     for j, stage in enumerate(stages):
         if j:
             lines.append("++i; if (elapsed) start = now();")
         if isinstance(stage, tuple):
             stage = stage[0]
-        expr = stage.invoke("calls[i].a") if isinstance(stage, Stage) else f"{stage}(calls[i].a, position)"
-        lines.append(f"rc = {expr};")
+        repeated = batch > 1 and not getattr(stage, "shared", False)
+        args = f"calls[i + row * {stride}].a" if repeated else "calls[i].a"
+        split = getattr(stage, "split_rows", False)
+        expr = stage.invoke(args, "0" if split else "lane") if isinstance(stage, Stage) else f"{stage}({args}, position)"
+        if repeated:
+            start, step = ("lane", 2) if split else ("0", 1)
+            lines.append(f"rc = 0; for (int row = {start}; row < {batch}; row += {step}) rc |= {expr};")
+        else:
+            lines.append(f"rc = {expr};")
         if not j:
             lines.append("""
             if (lane) {
@@ -133,7 +154,11 @@ def patches(plan):
             updates.append(f"calls[{i}].a[{pos - 1}] = position;")
         if length:
             updates.append(f"calls[{i}].a[{length - 1}] = position + 1;")
-    return "\n".join(updates)
+    body = "\n".join(updates)
+    batch = getattr(plan, "batch", 1)
+    if batch == 1:
+        return body
+    return f"for (int r = 0; r < {batch}; ++r) {{ auto *row = calls + r * {len(plan.labels)};\n" + body.replace("calls[", "row[") + "\n}"
 
 
 def generate(plan, empty=None):
@@ -154,5 +179,5 @@ def generate(plan, empty=None):
         source = source.replace("// LOOKUP", f"if ({lookups.pop()}(ids+i, shards[owner], lut, out+i*a[7], owner, 1)) return -1;")
     bodies = [stage.source if empty is None else stage.source.partition("{")[0] + "{" + empty for stage in stages]
     source = source.replace("// SCHEDULE", schedule).replace("// STAGES", "\n".join(bodies))
-    cases = "\n".join(emit_region(i, region) for i, (_, region) in enumerate(layout))
+    cases = "\n".join(emit_region(i, region, getattr(plan, "batch", 1), len(plan.labels)) for i, (_, region) in enumerate(layout))
     return source.replace("// REGIONS", cases), metrics

@@ -174,9 +174,9 @@ def require_sme():
 
 
 @lru_cache
-def gated_delta(heads, dim, copies, workers=0):
+def gated_delta(heads, dim, copies, workers=0, ahead=0):
     """In-place single-token FP32 gated delta rule for grouped value heads."""
-    if dim % 64 != 0 or heads % copies != 0:
+    if dim % 64 != 0 or heads % copies != 0 or not 0 <= ahead < heads:
         raise ValueError("Gated delta requires complete value panels and head groups")
     s = T.sme
 
@@ -186,6 +186,12 @@ def gated_delta(heads, dim, copies, workers=0):
         s.zero()
         with T.serial(dim // 4) as i:
             ks = s.acle("svld1rq_f32", pg, T.access_ptr(key[index // copies, 4 * i], "r"))
+            # The first pass consumes 64-column panels. Fetch the same
+            # columns of the next head while its predecessor is live.
+            if ahead:
+                for r in range(4):
+                    for t in (0, 32):
+                        s.prefetch(state[T.min(h + ahead, heads - 1), 4 * i + r, col + t], pg)
             for r in range(4):
                 row = s.load(state[h, 4 * i + r, col], pc, 4)
                 s.mla(0, row, ks, lane=r)

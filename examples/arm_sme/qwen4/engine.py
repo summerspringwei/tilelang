@@ -1,4 +1,4 @@
-"""Local, batch-one Qwen4 generation with a fresh Transformers cache per request."""
+"""Local Qwen4 generation with a fresh Transformers cache per request."""
 
 import time
 from contextlib import nullcontext
@@ -93,6 +93,12 @@ class Engine:
                 step_input = int(next_id) if plan is not None else torch.tensor([[next_id]], dtype=torch.long)
         answer = self.tokenizer.decode(predictions, skip_special_tokens=True)
         return Result(answer, predictions, inputs.shape[1], prefill, decode), scores
+
+    def batch(self, size):
+        """Compile a reusable decode plan for 1–8 equal-length, unpadded requests."""
+        from .batch import BatchDecoder
+
+        return BatchDecoder(self, size)
 
     def generate(self, prompt, max_new_tokens=64, effort="off", stream=False):
         streamer = None
