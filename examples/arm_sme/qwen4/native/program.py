@@ -89,6 +89,12 @@ class Program:
         self.labels.append(label)
         self.rows.extend([opcode, fn, position, length, *args, *([0] * (16 - len(args)))])
 
+    def weight_name(self, weight, default):
+        name = self.names.get(weight.data_ptr(), default)
+        if name.startswith("layers."):
+            name = name.split(".", 2)[2]
+        return name.removesuffix(".packed").removesuffix(".weight")
+
     def add(self, label, kernel, *args):
         sig = signature(kernel)
         adapter = kernel.adapter
@@ -123,10 +129,7 @@ class Program:
         if label == "attention" and not length:
             raise ValueError("Missing dynamic attention extent")
         if label in ("dense", "expert"):
-            name = self.names.get(args[1].data_ptr(), label)
-            if name.startswith("layers."):
-                name = name.split(".", 2)[2]
-            label = name.removesuffix(".packed").removesuffix(".weight")
+            label = self.weight_name(args[1], label)
         self.owners.append((kernel, args))
         opcode = self.types.setdefault(sig, 3 + len(self.types))
         self.record(label, opcode, address(kernel), values, position, length)

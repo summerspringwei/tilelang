@@ -23,6 +23,7 @@ BACKENDS = (
     "sme-mega",
     "sme-mega-expanded",
     "sme-mega-wide",
+    "sme-mega-q4",
     "torch",
     "transformers",
 )
@@ -186,7 +187,11 @@ def load_model(root=DEFAULT_MODEL, backend="sme", *, dense=True, recurrent=True,
         from .fused.model import FusedText
 
         model = FusedText(model).eval()
-        if backend.startswith("sme-mega"):
+        if backend == "sme-mega-q4":
+            from .quant.program import QuantProgram
+
+            model.program = QuantProgram(model)
+        elif backend.startswith("sme-mega"):
             from .mega.program import MegaProgram
 
             model.program = MegaProgram(model, wide=backend.endswith("-wide"))
