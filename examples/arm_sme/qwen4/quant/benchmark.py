@@ -89,7 +89,7 @@ def quality(engine, plans, inputs, count, teacher=None):
     )
 
 
-def paired(engine, plans, case, repeats):
+def paired(engine, plans, case, repeats, *, detailed=False):
     inputs = torch.tensor([case["input_ids"]])
     steps = case["cached_steps"]
     rng = Random(35)
@@ -108,9 +108,14 @@ def paired(engine, plans, case, repeats):
                 if len(samples) != steps:
                     raise ValueError("Missing timing samples")
                 total = Counter()
+                stages = Counter()
                 for sample in samples:
                     for label, ns in zip(plan.labels, sample, strict=True):
                         total[family(label)] += ns
+                        if detailed and label in (*DENSE, "mlp.experts.grouped"):
+                            stages[label] += ns
+                if detailed:
+                    row.setdefault("stage_ms", []).append({k: v / (steps * 1e6) for k, v in stages.items()})
                 row["profile_ms"].append({k: v / (steps * 1e6) for k, v in total.items()})
             else:
                 run, _ = engine.run(inputs, steps + 1, teacher=case["teacher"])

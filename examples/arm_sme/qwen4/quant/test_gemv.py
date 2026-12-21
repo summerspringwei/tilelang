@@ -96,6 +96,7 @@ def test_quant_program(tmp_path):
     from ..native.test_program import make_engine
     from ..checkpoint import load_model
     from ..mega.program import MegaProgram
+    from .bench_pipeline import SharedPanels, traffic
 
     tiny_checkpoint(tmp_path)
     path = tmp_path / "config.json"
@@ -106,6 +107,11 @@ def test_quant_program(tmp_path):
     model = engine.model
     quant = model.program
     baseline = MegaProgram(model, wide=True)
+    cache = {}
+    direct = SharedPanels(model, cache, False)
+    replay = SharedPanels(model, cache, True)
+    assert direct.panel_bytes == replay.panel_bytes == sum(t.nbytes for pair in cache.values() for t in pair)
+    assert traffic(direct) == traffic(replay) == traffic(quant)
     assert quant.labels == baseline.labels
     assert quant.panel_bytes > 0
     assert quant.metrics["workers"] == 2
@@ -125,3 +131,50 @@ def test_quant_program(tmp_path):
             assert torch.isfinite(torch.stack(got)).all()
             _, again = engine.run(ids, 5, teacher=teacher, collect=True)
             assert torch.equal(torch.stack(got), torch.stack(again))
+
+
+@requires_sme(2)
+@pytest.mark.parametrize("k", [512, 2048, 4096])
+def test_pipeline_dense_exact(k):
+    # Include all nibble values, distinct scales, and an all-zero activation block.
+    n = 256
+    x = torch.randn(k).bfloat16()
+    x[128:256] = 0
+    w = torch.randint(256, (1, n // 64, k // 4, 128), dtype=torch.uint8)
+    scales = torch.rand(1, n // 64, k // 128, 64)
+    args = (x.view(torch.uint16), w, scales, table())
+    ref = torch.empty(1, n, dtype=torch.bfloat16)
+    out = torch.full_like(ref, float("nan"))
+    dense(n, k, pipeline=False)(*args, ref, 2)
+    kernel = dense(n, k)
+    assert "svldnt1_u8_x4" in kernel.get_kernel_source()
+    assert "svprfw" in kernel.get_kernel_source()
+    kernel(*args, out, 2)
+    assert torch.equal(out.view(torch.int16), ref.view(torch.int16))
+
+
+@requires_sme(2)
+def test_pipeline_experts_exact():
+    e, h, d = 4, 2048, 512
+    x = torch.randn(h).bfloat16()
+    ids = torch.tensor([3, 0, 2, 3], dtype=torch.int32)
+
+    def panels(n, k):
+        w = torch.randint(256, (e, n // 64, k // 4, 128), dtype=torch.uint8)
+        scales = torch.rand(e, n // 64, k // 128, 64) * 0.001
+        return w, scales
+
+    args = (x.view(torch.uint16), *panels(2 * d, h), *panels(h, d), ids)
+    ref = torch.empty(len(ids), h)
+    out = torch.full_like(ref, float("nan"))
+    experts(e, len(ids), h, d, pipeline=False)(*args, ref, table(), 2)
+    kernel = experts(e, len(ids), h, d)
+    kernel(*args, out, table(), 2)
+    assert torch.isfinite(out).all()
+    assert torch.equal(out.view(torch.int32), ref.view(torch.int32))
+    # Both the ordinary route and the prefetched route must be validated.
+    for slot, invalid in ((0, -1), (1, e)):
+        ids[slot] = invalid
+        with pytest.raises(RuntimeError):
+            kernel(*args, out, table(), 2)
+        ids[slot] = 0
