@@ -1,6 +1,11 @@
 # Qwen4-35B-A3B-FP8 on TileLang SME2
 
-A CPU text inference example for one unpadded request at a time on an Apple M4 Max with a 512-bit streaming vector length. It uses the original [Qwen FP8 release](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8), including its tokenizer compatibility directory. It does not need an expanded checkpoint or any CUDA libraries.
+A CPU text inference example for one to eight unpadded requests on an Apple M4 Max with a 512-bit streaming vector length. It uses the original [Qwen FP8 release](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8), including its tokenizer compatibility directory. It does not need an expanded checkpoint or any CUDA libraries.
+
+For the [batch 1–8 decode schedule and operator measurements](BATCH.md),
+use `Engine(backend="sme-mega-wide").batch(size)` at checkpoint precision or
+`Engine(backend="sme-mega-q4").batch(size)` for Q4. Requests in a batch must
+have equal tokenized lengths. Compile the plan once and reuse it.
 
 The CLI and `Engine()` default to **`sme-mopa`** with parallel batch-one decode. See the [decode measurements and bandwidth analysis](DECODE.md), [current operator profile](decode-results/operators.html) and [MOPA prefill design](MOPA.md). Pass `--baseline-decode` or `Engine(fast_decode=False)` to rerun the original MOPA schedule.
 
