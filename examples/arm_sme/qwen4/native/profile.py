@@ -48,6 +48,7 @@ def replay_trace(engine, inputs, token):
     """Take one shape trace. Never use the instrumented time as the latency."""
     state = engine.model(input_ids=inputs).cache
     step = torch.tensor([[token]])
+    sequence = []
     counts = Counter()
     samples = {}
     weights = {p.data_ptr(): name for name, p in list(engine.model.named_buffers()) + list(engine.model.named_parameters()) if p.numel()}
@@ -55,6 +56,8 @@ def replay_trace(engine, inputs, token):
     def record(kind, op, loc, fn, args, kwargs):
         shapes = describe(args) + str(kwargs)
         key = (kind, op, loc, shapes)
+        if kind == "jit":
+            sequence.append((key, fn))
         counts[key] += 1
         samples.setdefault(key, (fn, args, kwargs))
 
@@ -66,6 +69,8 @@ def replay_trace(engine, inputs, token):
         if label:
             caller = caller.f_back
         expr = linecache.getline(caller.f_code.co_filename, caller.f_lineno).strip().split("(", 1)[0]
+        if expr == "f" and caller.f_code.co_name == "ngrams":
+            expr = "lookup"
         label = f"{Path(caller.f_code.co_filename).stem}.{label or expr}"
         # Disambiguate equal-size projections at different sites in a block.
         for arg in args[1:]:
@@ -94,6 +99,7 @@ def replay_trace(engine, inputs, token):
                 "split",
                 "__getitem__",
                 "item",
+                "__int__",
                 "tolist",
                 "unsqueeze",
             }:
@@ -110,12 +116,59 @@ def replay_trace(engine, inputs, token):
     with patch.object(JITKernel, "__call__", launch), Trace():
         out = engine.model(input_ids=step, cache=state)
         engine.model.select_token(out.logits[0, -1])
-    return counts, samples
+    return counts, samples, sequence
+
+
+def measure_dispatch(engine, inputs, token, sequence, repeats):
+    """Time real eager launches, excluding the inner ctypes call and kernel."""
+    from contextlib import ExitStack
+
+    samples = {}
+    outer = []
+    inner = []
+    original = JITKernel.__call__
+
+    def launch(kernel, *args, **kwargs):
+        begin = perf_counter_ns()
+        result = original(kernel, *args, **kwargs)
+        outer.append((kernel, perf_counter_ns() - begin))
+        return result
+
+    def wrap(call):
+        def measured(*args):
+            begin = perf_counter_ns()
+            result = call(*args)
+            inner.append(perf_counter_ns() - begin)
+            return result
+
+        return measured
+
+    step = torch.tensor([[token]])
+    libs = {id(k.adapter.lib): k.adapter.lib for _, k in sequence}
+    for _ in range(repeats):
+        state = engine.model(input_ids=inputs).cache
+        outer.clear()
+        inner.clear()
+        with ExitStack() as stack:
+            for lib in libs.values():
+                stack.enter_context(patch.object(lib, "call", wrap(lib.call)))
+            stack.enter_context(patch.object(JITKernel, "__call__", launch))
+            out = engine.model(input_ids=step, cache=state)
+            engine.model.select_token(out.logits[0, -1])
+        durations = Counter()
+        for (key, expected), (k, total), native in zip(sequence, outer, inner, strict=True):
+            if k is not expected:
+                raise ValueError("Kernel order changed between repeated steps")
+            durations[key] += total - native
+        for key, duration in durations.items():
+            samples.setdefault(key, []).append(duration)
+    return {key: median(values) for key, values in samples.items()}
 
 
 @torch.inference_mode()
 def profile(engine, inputs, teacher, repeats=7, loops=100):
-    counts, samples = replay_trace(engine, inputs, teacher[0])
+    counts, samples, sequence = replay_trace(engine, inputs, teacher[0])
+    measured = measure_dispatch(engine, inputs, teacher[0], sequence, repeats)
     types = tuple(sorted({signature(fn) for fn, _, _ in samples.values() if isinstance(fn, JITKernel)}))
     null = stubs(types)
     rows = []
@@ -134,7 +187,17 @@ def profile(engine, inputs, teacher, repeats=7, loops=100):
             ns = sample(fn, args, kwargs, repeats, loops)
             unchecked = None
         rows.append(
-            dict(kind=kind, op=op, site=loc, arguments=shape, calls=count, ns=ns, unchecked_ns=unchecked, us_per_token=ns * count / 1000)
+            dict(
+                kind=kind,
+                op=op,
+                site=loc,
+                arguments=shape,
+                observed_dispatch_ns=measured[key] / count if key in measured else None,
+                calls=count,
+                ns=ns,
+                unchecked_ns=unchecked,
+                us_per_token=ns * count / 1000,
+            )
         )
         totals[kind] += ns * count / 1e6
         calls[kind] += count
@@ -145,6 +208,7 @@ def profile(engine, inputs, teacher, repeats=7, loops=100):
         loops=loops,
         calls=calls,
         estimated_ms_per_token=totals,
+        observed_dispatch_ms=sum(measured.values()) / 1e6,
         rows=sorted(rows, key=lambda r: -r["us_per_token"]),
     )
 
