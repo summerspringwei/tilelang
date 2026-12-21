@@ -1,0 +1,17 @@
+{"window_s": 0.7, "commit": "d7f6c96", "results": [
+  {"kernel": "star2d_r1_fp32", "n": 2048, "method": "Direct-MLA", "us": 149.1, "gflops": 281.26, "gpts": 28.126, "useful_gbs": 225.008, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5496.0, "gflops": 122.11, "gpts": 12.211, "useful_gbs": 97.688, "verification": "PASS"},
+  {"kernel": "box2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5255.7, "gflops": 229.84, "gpts": 12.769, "useful_gbs": 102.152, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 2048, "method": "Direct-MLA", "us": 152.4, "gflops": 275.3, "gpts": 27.53, "useful_gbs": 220.24, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5493.8, "gflops": 122.15, "gpts": 12.215, "useful_gbs": 97.72, "verification": "PASS"},
+  {"kernel": "box2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5242.5, "gflops": 230.42, "gpts": 12.801, "useful_gbs": 102.408, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 2048, "method": "Direct-MLA", "us": 154.5, "gflops": 271.53, "gpts": 27.153, "useful_gbs": 217.224, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5486.5, "gflops": 122.32, "gpts": 12.232, "useful_gbs": 97.856, "verification": "PASS"},
+  {"kernel": "box2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5307.5, "gflops": 227.59, "gpts": 12.644, "useful_gbs": 101.152, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 2048, "method": "Direct-MLA", "us": 158.5, "gflops": 264.71, "gpts": 26.471, "useful_gbs": 211.768, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5541.6, "gflops": 121.1, "gpts": 12.11, "useful_gbs": 96.88, "verification": "PASS"},
+  {"kernel": "box2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5267.8, "gflops": 229.31, "gpts": 12.74, "useful_gbs": 101.92, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 2048, "method": "Direct-MLA", "us": 165.5, "gflops": 253.48, "gpts": 25.348, "useful_gbs": 202.784, "verification": "PASS"},
+  {"kernel": "star2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5487.8, "gflops": 122.29, "gpts": 12.229, "useful_gbs": 97.832, "verification": "PASS"},
+  {"kernel": "box2d_r1_fp32", "n": 8192, "method": "Direct-MLA", "us": 5266.2, "gflops": 229.38, "gpts": 12.743, "useful_gbs": 101.944, "verification": "PASS"}
+]}

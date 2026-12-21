@@ -19,6 +19,11 @@ python -m pytest -q testing/python/arm_sme testing/python/target/test_tilelang_t
 python examples/arm_sme/linear_int4.py
 ```
 
+See the [M4 Max bandwidth report](BANDWIDTH.md) for checked read and copy
+kernels, native ZAStencil results and the Metal comparison. Use
+`T.sme.load(..., streaming=True)` and `T.sme.store(..., streaming=True)`
+to request non-temporal transfers.
+
 ## Programming model
 
 Use `from tilelang.arm_sme import language as T`. Pass `target="sme"` for
