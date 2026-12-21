@@ -1,5 +1,6 @@
 """Numerical checks for aliasing ZA views, predication, and ZT0."""
 
+import pytest
 import torch
 
 import tilelang
@@ -199,3 +200,23 @@ def test_negative_dynamic_remainder():
     torch.testing.assert_close(b, torch.ones_like(b))
     kernel(torch.tensor([3], dtype=torch.int32), b)
     assert b[:3].sum() == 0 and b[3:].sum() == b.numel() - 3
+
+
+@requires_sme(2)
+@pytest.mark.parametrize("group", [1, 2, 4])
+def test_non_temporal_load(svl512, group):
+    n = group * 16
+
+    @T.prim_func
+    def main(A: T.Tensor((n,), "float32"), B: T.Tensor((n,), "float32")):
+        with T.Kernel(1):
+            pg = T.sme.predicate(group=group)
+            v = T.sme.load(A[0], pg, group, streaming=True)
+            T.sme.store(B[0], pg, v, group)
+
+    a = torch.randn(n)
+    b = torch.full_like(a, float("nan"))
+    kernel = tilelang.compile(main, target="sme2")
+    assert "svldnt1_f32" in kernel.get_kernel_source()
+    kernel(a, b)
+    assert torch.equal(a, b)

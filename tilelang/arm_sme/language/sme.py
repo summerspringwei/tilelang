@@ -95,9 +95,11 @@ def predicate(bits=32, *, count=None, group=1):
     return acle(f"svwhilelt_c{bits}_{suffix}", 0, count, group, version=2)
 
 
-def load(src, pg, group=1):
+def load(src, pg, group=1, *, streaming=False):
+    """Load one vector or a group. Use streaming=True for a non-temporal hint."""
+    op = "svldnt1" if streaming else "svld1"
     suffix = "" if group == 1 else f"_x{_group(group)}"
-    return acle(f"svld1_{_type(src.dtype)}{suffix}", pg, access_ptr(src, "r"), version=1 if group == 1 else 2)
+    return acle(f"{op}_{_type(src.dtype)}{suffix}", pg, access_ptr(src, "r"), version=1 if group == 1 else 2)
 
 
 def store(dst, pg, value, group=1, *, streaming=False):
