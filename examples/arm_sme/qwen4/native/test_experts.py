@@ -11,8 +11,8 @@ pytestmark = requires_sme(2)
 
 
 @torch.inference_mode()
-@pytest.mark.parametrize("widen,workers,depth", [(False, 1, 4), (False, 3, 2), (True, 2, 4)])
-def test_expert_jobs(widen, workers, depth):
+@pytest.mark.parametrize("widen,workers,depth,stream", [(False, 1, 4, 0), (False, 3, 2, 0), (True, 2, 4, 0), (False, 2, 4, 8)])
+def test_expert_jobs(widen, workers, depth, stream):
     e, h, d = 5, 384, 256
     ids = torch.tensor([2, 1, 2, 4], dtype=torch.int32)
 
@@ -29,7 +29,7 @@ def test_expert_jobs(widen, workers, depth):
         down, dw = weight(h, d)
     expected = down(swiglu(gu(x.expand(len(ids), h).half(), ids, False)), ids, False)
     y = torch.empty_like(expected)
-    f = grouped_experts(e, len(ids), h, d, workers, 16, widen=widen, depth=depth)
+    f = grouped_experts(e, len(ids), h, d, workers, 16, widen=widen, depth=depth, stream=stream)
     args = (words(x), gate, gu.scales, dw, down.scales, ids, y, workers)
     f(*args)
     if widen:

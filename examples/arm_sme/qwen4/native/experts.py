@@ -26,10 +26,12 @@ def expand(pair, ph):
 
 
 @lru_cache(None)
-def grouped_experts(experts, top, h, d, workers, lookahead=16, *, widen=False, depth=4):
+def grouped_experts(experts, top, h, d, workers, lookahead=16, *, widen=False, depth=4, stream=0):
     """One launch for all selected experts, including both projections and SwiGLU."""
     if (
         min(experts, top, h, d, workers) < 1
+        or stream < 0
+        or (stream and widen)
         or h % 128
         or d % 128
         or workers > top
@@ -46,17 +48,23 @@ def grouped_experts(experts, top, h, d, workers, lookahead=16, *, widen=False, d
     def projection(x, w, scales, e, j, k, ph, pc, pg, zeros):
         s.zero()
         with T.serial(k // 128) as block:
-            for g in range(groups):
-                s.write_group(g, zeros)
+            if stream:
+                s.zero(0x55)
+                ahead = T.min((j * k // 128 + block) + stream, w.shape[1] * k // 128 - 1)
+                with T.serial(64) as line:
+                    s.prefetch(w[e, ahead // (k // 128), ahead % (k // 128) * 64 + line, 0], pg)
+            else:
+                for g in range(groups):
+                    s.write_group(g, zeros)
             with T.serial(16) as r:
                 p = block * 16 + r
                 a = op("svreinterpret_f16_u16", op("svld1rq_u16", ph, T.access_ptr(x[8 * p], "r")))
-                if lookahead:
+                if lookahead and not stream:
                     ahead = T.min(p * steps + lookahead // pair, k // pair - steps)
                     for off in range(0, steps, 2):
                         s.prefetch(w[e, j, ahead + off, 0], pg)
                 for l in range(0, steps, depth):
-                    raw = [s.load(w[e, j, p * steps + l + i, 0], pc, 2) for i in range(depth)]
+                    raw = [s.load(w[e, j, p * steps + l + i, 0], pc, 2, streaming=bool(stream)) for i in range(depth)]
                     for i in range(depth):
                         v = expand(raw[i], ph)
                         if widen:
