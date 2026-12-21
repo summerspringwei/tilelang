@@ -4,7 +4,9 @@ A CPU text inference example for one unpadded request at a time on an Apple M4 M
 
 The CLI and `Engine()` default to **`sme-mopa`** with parallel batch-one decode. See the [decode measurements and bandwidth analysis](DECODE.md), [current operator profile](decode-results/operators.html) and [MOPA prefill design](MOPA.md). Pass `--baseline-decode` or `Engine(fast_decode=False)` to rerun the original MOPA schedule.
 
-For faster batch-one decoding, use **`--backend sme-native`**. The [native replay report](NATIVE.md) covers preallocation, dispatch costs, expert kernel schedules and measurements on the M4 Max. It uses the [TileLang text decoder](fused/model.py) for prefill and replays the cached step in C++ when the request fits the indexer budget.
+For low dispatch overhead use **`--backend sme-mega`**. For maximum measured decode throughput use **`--backend sme-mega-wide`**. Both fuse the cached step into one streaming kernel shared by two threads. The [megakernel report](MEGA.md) explains the schedule tradeoff and the limits on eligible requests.
+
+To run the unfused native replay baseline use **`--backend sme-native`**. The [native replay report](NATIVE.md) covers preallocation, dispatch costs, expert kernel schedules and measurements on the M4 Max. It uses the [TileLang text decoder](fused/model.py) for prefill and replays the cached step in C++ when the request fits the indexer budget.
 
 For eager execution with the same TileLang arithmetic, use **`--backend sme-fused`**. The [fused executor report](FUSED.md) covers operator fusion, numerical comparisons, dispatch tracing and dense weight compression.
 
@@ -17,7 +19,7 @@ source .venv/bin/activate
 export PYTHONPATH="$PWD"
 uv pip install -r examples/arm_sme/qwen4/requirements.txt
 python -m examples.arm_sme.qwen4 --prompt "What is the capital of France? Answer in one word."
-python -m examples.arm_sme.qwen4 --backend sme-native --chat --max-new-tokens 128
+python -m examples.arm_sme.qwen4 --backend sme-mega --chat --max-new-tokens 128
 ```
 
 The default model path is `~/Models/Qwen4-35B-A3B-FP8`. Use `--model /path/to/weights` to override it. For a fresh machine only, download the pinned checkpoint with the command below. It requires about 60.2 GB of disk space.
@@ -33,6 +35,9 @@ The loader uses local files and the Transformers implementation of Qwen4. It doe
 
 | Option | Routed expert weights | Execution |
 | --- | --- | --- |
+| `--backend sme-mega` | Packed FP8 and original scales | One persistent two-lane megakernel for each eligible cached step |
+| `--backend sme-mega-wide` | Packed FP8 and original scales | Same megakernel with more parallel BF16 projections |
+| `--backend sme-mega-expanded` | BF16 at load | Megakernel with the existing BF16 expert projections |
 | `--backend sme-native` | Packed FP8 and original scales | Persistent decode buffers, grouped expert MLP, vector top-k and one native host call per step |
 | `--backend sme-native-expanded` | BF16 at load | Same native host loop with the existing BF16 expert projections |
 | `--backend sme-fused` | Packed FP8 and original scales | TileLang text operators, including attention, routing, activations and greedy selection |
